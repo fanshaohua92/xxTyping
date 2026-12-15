@@ -1427,7 +1427,7 @@ function setSpeakBtn(on){
   if(!b) return;
   b.textContent = on ? '停止朗读' : '朗读';
   b.classList.toggle('on', !!on);
-  b.title = on ? '点一下停止朗读' : '把这一课读一遍';
+  b.title = on ? '点一下停止朗读' : '把当前这一行读一遍';
 }
 function stopSpeak(){
   speaking = false;
@@ -2123,6 +2123,7 @@ function markCurrent(){
   if(typeof s.page === 'number' && s.page !== ty.page){
     ty.page = s.page;
     goPage(s.page, true);
+    if(speaking) stopSpeak();   // 换行了，上一行的朗读自动停掉
   }
 }
 
@@ -2505,10 +2506,15 @@ function bind(){
   };
   $('#btnSpeak').onclick = ()=>{
     if(speaking){ stopSpeak(); toast('停止朗读'); return; }
-    const hasHz = ty.lesson.lines.some(l => l.some(t => t.h));
+    // 只读当前正在打的这一行，读完就停
+    const s = curStep();
+    const li = s ? s.page : ty.page;
+    const line = ty.lesson.lines[li] || [];
+    const hasHz = line.some(t => t.h);
     const txt = hasHz
-      ? ty.lesson.lines.map(l=>l.map(t=>t.h || '').join('')).join('，')
-      : ty.lesson.lines.map(l=>l.map(t=>t.d).join(' ')).join('，');
+      ? line.map(t=>t.h || '').join('')
+      : line.map(t=>t.d).join(' ');
+    if(!txt) return;
     speak(txt, hasHz ? 0.8 : 0.7);
   };
   $('#btnKbToggle').onclick = ()=>{
