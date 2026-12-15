@@ -465,10 +465,11 @@ textarea{resize:vertical;line-height:1.7}
 }
 .hand-l{left:5%}
 .hand-r{right:5%}
-.hand .fg{fill:var(--handfill,#fff);stroke:var(--handline,#AEB9C7);stroke-width:2.2;stroke-linejoin:round;transition:fill .14s, stroke .14s}
-.hand .palm-fill{fill:var(--handfill,#fff);stroke:none}
-.hand .palm-line{fill:none;stroke:var(--handline,#AEB9C7);stroke-width:2.2;stroke-linecap:round}
-.hand .fg.on{fill:#CFE2FF;stroke:#2B5FA8;stroke-width:2.6}
+.hand .hand-outline{fill:var(--handfill,#fff);stroke:var(--handline,#AEB9C7);stroke-width:3.2;stroke-linejoin:round}
+.hand .fg{fill:#CFE2FF;fill-opacity:0;stroke:#2B5FA8;stroke-opacity:0;stroke-width:2.8;transform-box:fill-box;transform-origin:center;transition:fill-opacity .15s, stroke-opacity .15s}
+.hand .fg.on{fill-opacity:1;stroke-opacity:1;animation:fingerPulse 1.15s ease-in-out infinite}
+@keyframes fingerPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.08)}}
+[data-skin="night"] .hand .fg{fill:#6FA8F5;stroke:#DCEBFF}
 
 /* ===== 数据文件弹层 ===== */
 .df-lead{font-size:13.5px;color:var(--ink2);line-height:1.7;margin:0 0 14px}
@@ -919,23 +920,23 @@ body:not([data-view="login"]) .castle{display:none}
       <div class="kb" id="kb"></div>
 
       <svg class="hand hand-l" viewBox="0 0 240 320" aria-hidden="true">
-        <path class="palm-fill" d="M62 178 L62 238 Q62 274 98 274 L147 274 Q183 274 183 238 L183 178 Z"/>
-        <path class="palm-line" d="M62 178 L62 238 Q62 274 98 274 L147 274 Q183 274 183 238 L183 178"/>
-        <rect class="fg f-th" x="168" y="180" width="33" height="76" rx="16.5" transform="rotate(-52 184 218)"/>
-        <rect class="fg f-lp" x="61" y="150" width="28" height="58" rx="14" transform="rotate(-7 75 179)"/>
-        <rect class="fg f-lr" x="93" y="116" width="28" height="90" rx="14"/>
-        <rect class="fg f-lm" x="124" y="100" width="28" height="106" rx="14"/>
-        <rect class="fg f-li" x="155" y="112" width="28" height="94" rx="14" transform="rotate(4 169 159)"/>
+        <path class="hand-outline" d="M52 250 A26 26 0 0 0 78 276 L158 276 A26 26 0 0 0 184 250 L184 246.1 L205.5 256.2 A15 15 0 0 0 218.2 229.0 L184 213.1 L184 127 A15 15 0 0 0 154 127 L154 198 Q152 207 150 198 L150 115 A15 15 0 0 0 120 115 L120 198 Q118 207 116 198 L116 137 A15 15 0 0 0 86 137 L86 198 Q84 207 82 198 L82 185 A15 15 0 0 0 52 185 Z"/>
+        <g transform="translate(172 224) rotate(-65)"><rect class="fg f-th" x="-15" y="-12" width="30" height="74" rx="15"/></g>
+        <rect class="fg f-lp" x="52" y="170" width="30" height="40" rx="15"/>
+        <rect class="fg f-lr" x="86" y="122" width="30" height="88" rx="15"/>
+        <rect class="fg f-lm" x="120" y="100" width="30" height="110" rx="15"/>
+        <rect class="fg f-li" x="154" y="112" width="30" height="98" rx="15"/>
       </svg>
 
       <svg class="hand hand-r" viewBox="0 0 240 320" aria-hidden="true">
-        <path class="palm-fill" d="M57 178 L57 238 Q57 274 93 274 L142 274 Q178 274 178 238 L178 178 Z"/>
-        <path class="palm-line" d="M57 178 L57 238 Q57 274 93 274 L142 274 Q178 274 178 238 L178 178"/>
-        <rect class="fg f-th" x="39" y="180" width="33" height="76" rx="16.5" transform="rotate(52 56 218)"/>
-        <rect class="fg f-rp" x="151" y="150" width="28" height="58" rx="14" transform="rotate(7 165 179)"/>
-        <rect class="fg f-rr" x="119" y="116" width="28" height="90" rx="14"/>
-        <rect class="fg f-rm" x="88" y="100" width="28" height="106" rx="14"/>
-        <rect class="fg f-ri" x="57" y="112" width="28" height="94" rx="14" transform="rotate(-4 71 159)"/>
+        <g transform="translate(240 0) scale(-1 1)">
+          <path class="hand-outline" d="M52 250 A26 26 0 0 0 78 276 L158 276 A26 26 0 0 0 184 250 L184 246.1 L205.5 256.2 A15 15 0 0 0 218.2 229.0 L184 213.1 L184 127 A15 15 0 0 0 154 127 L154 198 Q152 207 150 198 L150 115 A15 15 0 0 0 120 115 L120 198 Q118 207 116 198 L116 137 A15 15 0 0 0 86 137 L86 198 Q84 207 82 198 L82 185 A15 15 0 0 0 52 185 Z"/>
+          <g transform="translate(172 224) rotate(-65)"><rect class="fg f-th" x="-15" y="-12" width="30" height="74" rx="15"/></g>
+          <rect class="fg f-rp" x="52" y="170" width="30" height="40" rx="15"/>
+          <rect class="fg f-rr" x="86" y="122" width="30" height="88" rx="15"/>
+          <rect class="fg f-rm" x="120" y="100" width="30" height="110" rx="15"/>
+          <rect class="fg f-ri" x="154" y="112" width="30" height="98" rx="15"/>
+        </g>
       </svg>
     </div>
     <div class="hands"><span>左手</span><span>右手</span></div>

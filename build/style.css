@@ -457,10 +457,11 @@ textarea{resize:vertical;line-height:1.7}
 }
 .hand-l{left:5%}
 .hand-r{right:5%}
-.hand .fg{fill:var(--handfill,#fff);stroke:var(--handline,#AEB9C7);stroke-width:2.2;stroke-linejoin:round;transition:fill .14s, stroke .14s}
-.hand .palm-fill{fill:var(--handfill,#fff);stroke:none}
-.hand .palm-line{fill:none;stroke:var(--handline,#AEB9C7);stroke-width:2.2;stroke-linecap:round}
-.hand .fg.on{fill:#CFE2FF;stroke:#2B5FA8;stroke-width:2.6}
+.hand .hand-outline{fill:var(--handfill,#fff);stroke:var(--handline,#AEB9C7);stroke-width:3.2;stroke-linejoin:round}
+.hand .fg{fill:#CFE2FF;fill-opacity:0;stroke:#2B5FA8;stroke-opacity:0;stroke-width:2.8;transform-box:fill-box;transform-origin:center;transition:fill-opacity .15s, stroke-opacity .15s}
+.hand .fg.on{fill-opacity:1;stroke-opacity:1;animation:fingerPulse 1.15s ease-in-out infinite}
+@keyframes fingerPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.08)}}
+[data-skin="night"] .hand .fg{fill:#6FA8F5;stroke:#DCEBFF}
 
 /* ===== 数据文件弹层 ===== */
 .df-lead{font-size:13.5px;color:var(--ink2);line-height:1.7;margin:0 0 14px}
