@@ -1,0 +1,4 @@
+.DS_Store
+# 个人练习数据（不进公开仓库）
+data/*.json
+!data/.gitkeep

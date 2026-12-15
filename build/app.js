@@ -1,0 +1,1546 @@
+/* ================= 数据层 ================= */
+const STORE_KEY = 'dazi_leyuan_v1';
+
+const SKINS = [
+  { id:'magic',  name:'魔法城堡', emoji:'🏰', sw:'sw-magic'  },
+  { id:'honey',  name:'蜜糖黄',   emoji:'🍯', sw:'sw-honey'  },
+  { id:'sakura', name:'樱花粉',   emoji:'🌸', sw:'sw-sakura' },
+  { id:'ocean',  name:'海洋蓝',   emoji:'🐳', sw:'sw-ocean'  },
+  { id:'forest', name:'森林绿',   emoji:'🌳', sw:'sw-forest' },
+  { id:'night',  name:'星空夜',   emoji:'🌙', sw:'sw-night'  }
+];
+
+const AVATARS = ['🐭','🐻','🐰','🐯','🦊','🐼','🐨','🦁','🐸','🐧','🦄','🐳'];
+
+const CATS = [
+  { id:'finger', name:'指法基础' },
+  { id:'pinyin', name:'拼音专项' },
+  { id:'up',     name:'一年级上册' },
+  { id:'down',   name:'一年级下册' },
+  { id:'custom', name:'我的课程' }
+];
+
+const $  = (s, r) => (r || document).querySelector(s);
+const $$ = (s, r) => Array.from((r || document).querySelectorAll(s));
+function esc(str){
+  return String(str === undefined || str === null ? '' : str)
+    .replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')
+    .replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+}
+
+const MASCOT = `
+<svg viewBox="0 0 120 120" aria-hidden="true">
+  <g stroke="#33201C" stroke-width="4" stroke-linejoin="round">
+    <circle cx="32" cy="34" r="17" fill="#FFD166"/>
+    <circle cx="88" cy="34" r="17" fill="#FFD166"/>
+    <circle cx="60" cy="66" r="41" fill="#FFD166"/>
+    <ellipse cx="60" cy="76" rx="25" ry="19" fill="#FFF3DA"/>
+  </g>
+  <g fill="#E8453C" stroke="#33201C" stroke-width="3" stroke-linejoin="round">
+    <path d="M57 21 L43 11 Q38 21 43 31 Z"/>
+    <path d="M63 21 L77 11 Q82 21 77 31 Z"/>
+    <circle cx="60" cy="21" r="5"/>
+  </g>
+  <g fill="#33201C"><ellipse cx="46" cy="60" rx="5" ry="6"/><ellipse cx="74" cy="60" rx="5" ry="6"/></g>
+  <circle cx="47.5" cy="58" r="1.8" fill="#fff"/><circle cx="75.5" cy="58" r="1.8" fill="#fff"/>
+  <ellipse cx="60" cy="70" rx="7" ry="5" fill="#33201C"/>
+  <path d="M50 80 Q60 88 70 80" fill="none" stroke="#33201C" stroke-width="3.5" stroke-linecap="round"/>
+  <circle cx="31" cy="75" r="6" fill="#FFB3B3" opacity=".8"/>
+  <circle cx="89" cy="75" r="6" fill="#FFB3B3" opacity=".8"/>
+</svg>`;
+
+function uid(p){ return (p||'id') + '_' + Date.now().toString(36) + Math.random().toString(36).slice(2,6); }
+
+let db = { accounts: [], current: null, data: {} };
+let storageOK = true;
+
+function loadDB(){
+  try{
+    const raw = localStorage.getItem(STORE_KEY);
+    if(raw){
+      const o = JSON.parse(raw);
+      if(o && Array.isArray(o.accounts)) db = Object.assign({accounts:[],current:null,data:{}}, o);
+    }
+  }catch(e){ storageOK = false; }
+}
+function saveDB(){
+  db.savedAt = Date.now();
+  try{ localStorage.setItem(STORE_KEY, JSON.stringify(db)); }
+  catch(e){ storageOK = false; }
+  dfQueueWrite();
+}
+function acc(){ return db.accounts.find(a => a.id === db.current) || null; }
+function accData(){
+  if(!db.current) return { records:[], custom:[], lastLesson:null };
+  if(!db.data[db.current]) db.data[db.current] = { records:[], custom:[], lastLesson:null };
+  const d = db.data[db.current];
+  d.records = d.records || []; d.custom = d.custom || [];
+  return d;
+}
+
+/* ================= 数据文件（存在项目 data 目录的 json） ================= */
+const DATA_FILE_NAME = '心心打字乐园-数据.json';
+const DF_DB = 'xx_typing_datafile', DF_STORE = 'handles', DF_KEY = 'datafile';
+let dfHandle = null, dfState = 'none', dfName = '', dfTimer = null;
+let dfWriting = false, dfAgain = false, dfLastAt = 0;
+
+function idbOpenDF(){
+  return new Promise((res, rej)=>{
+    try{
+      const req = indexedDB.open(DF_DB, 1);
+      req.onupgradeneeded = ()=>{ if(!req.result.objectStoreNames.contains(DF_STORE)) req.result.createObjectStore(DF_STORE); };
+      req.onsuccess = ()=> res(req.result);
+      req.onerror = ()=> rej(req.error);
+    }catch(e){ rej(e); }
+  });
+}
+async function dfHandleLoad(){
+  try{
+    const d = await idbOpenDF();
+    return await new Promise(res=>{
+      const rq = d.transaction(DF_STORE, 'readonly').objectStore(DF_STORE).get(DF_KEY);
+      rq.onsuccess = ()=> res(rq.result || null);
+      rq.onerror = ()=> res(null);
+    });
+  }catch(e){ return null; }
+}
+async function dfHandleStore(h){
+  try{
+    const d = await idbOpenDF();
+    await new Promise(res=>{
+      const tx = d.transaction(DF_STORE, 'readwrite');
+      tx.objectStore(DF_STORE).put(h, DF_KEY);
+      tx.oncomplete = ()=> res();
+      tx.onerror = ()=> res();
+    });
+  }catch(e){}
+}
+function dfRender(){
+  const nameEl = $('#dfName'), stEl = $('#dfStatus'), grant = $('#btnDfGrant');
+  if(!nameEl) return;
+  grant.classList.add('hidden');
+  if(dfState === 'ok'){
+    nameEl.textContent = dfName || DATA_FILE_NAME;
+    stEl.textContent = dfLastAt
+      ? `已连接 · 最近写入 ${new Date(dfLastAt).toLocaleTimeString('zh-CN', {hour12:false})}`
+      : '已连接 · 每次练习会自动写进这个文件';
+  } else if(dfState === 'prompt'){
+    nameEl.textContent = dfName || DATA_FILE_NAME;
+    stEl.textContent = '需要你点一下“允许写入”，才能继续写进这个文件';
+    grant.classList.remove('hidden');
+  } else if(dfState === 'unsupported'){
+    nameEl.textContent = '这个浏览器不能直接写文件';
+    stEl.textContent = '可以用“导出备份”另存一份，或者换 Chrome / Edge 打开';
+  } else {
+    nameEl.textContent = '还没有连接数据文件';
+    stEl.textContent = '点“新建数据文件…”，存到项目的 data 文件夹里';
+  }
+}
+function dfAdopt(o){
+  db = Object.assign({accounts:[], current:null, data:{}}, o);
+  if(!db.current || !db.accounts.some(a=>a.id === db.current)) db.current = db.accounts.length ? db.accounts[0].id : null;
+  try{ localStorage.setItem(STORE_KEY, JSON.stringify(db)); }catch(e){}
+  applySkin((acc() && acc().skin) || 'magic');
+  refresh(); renderSkins();
+}
+async function dfWriteNow(){
+  if(!dfHandle || dfState !== 'ok') return;
+  if(dfWriting){ dfAgain = true; return; }
+  dfWriting = true;
+  try{
+    const p = await dfHandle.queryPermission({mode:'readwrite'});
+    if(p !== 'granted'){ dfState = 'prompt'; dfRender(); return; }
+    const w = await dfHandle.createWritable();
+    await w.write(JSON.stringify(db, null, 2));
+    await w.close();
+    dfLastAt = Date.now();
+    dfRender();
+  }catch(e){
+    dfState = 'prompt'; dfRender();
+  }finally{
+    dfWriting = false;
+    if(dfAgain){ dfAgain = false; dfWriteNow(); }
+  }
+}
+function dfQueueWrite(){
+  if(dfState !== 'ok' || !dfHandle) return;
+  clearTimeout(dfTimer);
+  dfTimer = setTimeout(dfWriteNow, 200);
+}
+async function dfRead(preferFile){
+  let o = null;
+  try{
+    const f = await dfHandle.getFile();
+    dfName = f.name;
+    const text = await f.text();
+    if(text.trim()){ try{ o = JSON.parse(text); }catch(e){} }
+  }catch(e){ dfState = 'prompt'; dfRender(); return; }
+  if(o && Array.isArray(o.accounts) && o.accounts.length){
+    const ft = o.savedAt || 0, lt = db.savedAt || 0;
+    if(preferFile || !db.accounts.length || ft > lt){
+      dfAdopt(o);
+      dfState = 'ok'; dfRender();
+      return;
+    }
+  }
+  dfState = 'ok'; dfRender();
+  if(db.accounts.length) dfWriteNow();
+}
+async function dfInit(){
+  if(!window.showOpenFilePicker || !window.showSaveFilePicker){ dfState = 'unsupported'; dfRender(); return; }
+  const h = await dfHandleLoad();
+  if(!h){ dfState = 'none'; dfRender(); return; }
+  dfHandle = h; dfName = h.name || DATA_FILE_NAME;
+  try{
+    const p = await h.queryPermission({mode:'readwrite'});
+    if(p === 'granted'){ dfState = 'ok'; await dfRead(false); return; }
+    dfState = 'prompt';
+  }catch(e){ dfState = 'prompt'; }
+  dfRender();
+}
+async function dfPickOpen(){
+  if(!window.showOpenFilePicker){ dfState = 'unsupported'; dfRender(); return; }
+  try{
+    const [h] = await showOpenFilePicker({
+      multiple: false,
+      types: [{description:'打字乐园数据文件', accept:{'application/json':['.json']}}]
+    });
+    if(!h) return;
+    dfHandle = h; dfName = h.name;
+    dfHandleStore(h);
+    const p = await h.requestPermission({mode:'readwrite'});
+    if(p !== 'granted'){ dfState = 'prompt'; dfRender(); return; }
+    dfState = 'ok';
+    await dfRead(true);
+    toast('数据文件已连接');
+  }catch(e){}
+}
+async function dfPickNew(){
+  if(!window.showSaveFilePicker){ dfState = 'unsupported'; dfRender(); return; }
+  try{
+    const h = await showSaveFilePicker({
+      suggestedName: DATA_FILE_NAME,
+      types: [{description:'打字乐园数据文件', accept:{'application/json':['.json']}}]
+    });
+    if(!h) return;
+    dfHandle = h; dfName = h.name;
+    dfHandleStore(h);
+    dfState = 'ok';
+    dfLastAt = 0;
+    await dfWriteNow();
+    if(dfLastAt) toast('已写入 ' + h.name);
+  }catch(e){}
+}
+async function dfGrant(){
+  if(!dfHandle) return;
+  try{
+    const p = await dfHandle.requestPermission({mode:'readwrite'});
+    if(p === 'granted'){
+      dfState = 'ok';
+      await dfRead(false);
+      toast('可以写进去了');
+    } else dfRender();
+  }catch(e){}
+}
+
+/* ================= 拼音工具 ================= */
+const TONE_MAP = {
+  'ā':'a','á':'a','ǎ':'a','à':'a','a':'a',
+  'ē':'e','é':'e','ě':'e','è':'e','e':'e',
+  'ī':'i','í':'i','ǐ':'i','ì':'i','i':'i',
+  'ō':'o','ó':'o','ǒ':'o','ò':'o','o':'o',
+  'ū':'u','ú':'u','ǔ':'u','ù':'u','u':'u',
+  'ǖ':'v','ǘ':'v','ǚ':'v','ǜ':'v','ü':'v','v':'v',
+  'ń':'n','ň':'n','ǹ':'n','n':'n','m̄':'m'
+};
+function toneStrip(str){
+  let out = '';
+  for(const ch of String(str||'')){
+    out += TONE_MAP[ch] !== undefined ? TONE_MAP[ch] : ch.toLowerCase();
+  }
+  return out;
+}
+
+/* ================= 音效 ================= */
+/* 按键音直接用打字鸭原版素材（内联 base64，运行时 decodeAudioData 播放） */
+const SFX_CLICK = "__SND_CLICK__";
+const SFX_ERROR = "__SND_ERROR__";
+let audioCtx = null, soundOn = true;
+let sfxClickBuf = null, sfxErrBuf = null, sfxLoading = false;
+
+function b64ToBuffer(b64){
+  const bin = atob(b64), n = bin.length, u = new Uint8Array(n);
+  for(let i = 0; i < n; i++) u[i] = bin.charCodeAt(i);
+  return u.buffer;
+}
+function loadSfx(){
+  if(sfxLoading) return;
+  sfxLoading = true;
+  try{
+    const a = ac();
+    if(!a || !a.decodeAudioData) return;
+    const one = (b64, set)=>{
+      try{
+        const ret = a.decodeAudioData(b64ToBuffer(b64), buf=>set(buf), ()=>{});
+        if(ret && ret.then) ret.then(buf=>set(buf)).catch(()=>{});
+      }catch(e){}
+    };
+    one(SFX_CLICK, b=>{ sfxClickBuf = b; });
+    one(SFX_ERROR, b=>{ sfxErrBuf = b; });
+  }catch(e){}
+}
+function playSfx(buf, gain){
+  if(!soundOn || !buf) return false;
+  try{
+    const a = ac(), src = a.createBufferSource(), g = a.createGain();
+    src.buffer = buf;
+    g.gain.value = gain === undefined ? 0.85 : gain;
+    src.connect(g); g.connect(a.destination);
+    src.start(0);
+    return true;
+  }catch(e){ return false; }
+}
+function beep(freq, dur, type, gain){
+  if(!soundOn) return;
+  try{
+    if(!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+    o.type = type || 'sine'; o.frequency.value = freq;
+    g.gain.value = gain === undefined ? 0.06 : gain;
+    o.connect(g); g.connect(audioCtx.destination);
+    const t = audioCtx.currentTime;
+    g.gain.setValueAtTime(g.gain.value, t);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    o.start(t); o.stop(t + dur + 0.02);
+  }catch(e){}
+}
+function ac(){
+  if(!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+  if(audioCtx.state === 'suspended') audioCtx.resume();
+  return audioCtx;
+}
+/* 机械键盘「嗒」：短噪声脉冲 + 低频腔体震动 */
+function keyClick(){
+  if(!soundOn) return;
+  try{
+    const a = ac(), t = a.currentTime;
+    const len = Math.max(64, Math.floor(a.sampleRate * 0.028));
+    const buf = a.createBuffer(1, len, a.sampleRate);
+    const d = buf.getChannelData(0);
+    for(let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 7);
+    const src = a.createBufferSource(); src.buffer = buf;
+    const bp = a.createBiquadFilter();
+    bp.type = 'bandpass'; bp.Q.value = 1.2;
+    bp.frequency.value = 1700 + Math.random() * 600;   // 每下略有差异，更像真键盘
+    const g = a.createGain(); g.gain.value = 0.6;
+    src.connect(bp); bp.connect(g); g.connect(a.destination);
+    src.start(t);
+
+    const o = a.createOscillator(); o.type = 'sine';
+    o.frequency.setValueAtTime(185 + Math.random() * 25, t);
+    o.frequency.exponentialRampToValueAtTime(88, t + 0.055);
+    const og = a.createGain();
+    og.gain.setValueAtTime(0.2, t);
+    og.gain.exponentialRampToValueAtTime(0.0001, t + 0.075);
+    o.connect(og); og.connect(a.destination);
+    o.start(t); o.stop(t + 0.09);
+  }catch(e){}
+}
+/* 按错：闷一点的「咚」 */
+function keyThud(){
+  if(!soundOn) return;
+  try{
+    const a = ac(), t = a.currentTime;
+    const o = a.createOscillator(); o.type = 'triangle';
+    o.frequency.setValueAtTime(130, t);
+    o.frequency.exponentialRampToValueAtTime(58, t + 0.13);
+    const g = a.createGain();
+    g.gain.setValueAtTime(0.17, t);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + 0.16);
+    o.connect(g); g.connect(a.destination); o.start(t); o.stop(t + 0.17);
+    const len = Math.max(64, Math.floor(a.sampleRate * 0.02));
+    const buf = a.createBuffer(1, len, a.sampleRate);
+    const d = buf.getChannelData(0);
+    for(let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 5);
+    const src = a.createBufferSource(); src.buffer = buf;
+    const lp = a.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 900;
+    const ng = a.createGain(); ng.gain.value = 0.25;
+    src.connect(lp); lp.connect(ng); ng.connect(a.destination); src.start(t);
+  }catch(e){}
+}
+const sndOK   = () => { if(!playSfx(sfxClickBuf, 0.7)) keyClick(); };
+const sndErr  = () => { if(!playSfx(sfxErrBuf, 0.8)) keyThud(); };
+const sndWin  = () => { [660,880,1120,1320].forEach((f,i)=>setTimeout(()=>beep(f,0.16,'triangle',0.06), i*110)); };
+
+/* ================= 朗读 ================= */
+let speaking = false;
+function setSpeakBtn(on){
+  const b = $('#btnSpeak');
+  if(!b) return;
+  b.textContent = on ? '停止朗读' : '朗读';
+  b.classList.toggle('on', !!on);
+  b.title = on ? '点一下停止朗读' : '把这一课读一遍';
+}
+function stopSpeak(){
+  speaking = false;
+  curUtt = null;
+  try{ if('speechSynthesis' in window) speechSynthesis.cancel(); }catch(e){}
+  setSpeakBtn(false);
+}
+let curUtt = null;
+function speak(text, rate){
+  try{
+    if(!('speechSynthesis' in window)){ toast('这台电脑的浏览器不支持朗读'); return; }
+    speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(text);
+    u.lang = 'zh-CN'; u.rate = rate || 0.85; u.pitch = 1.05;
+    curUtt = u;
+    u.onend = ()=>{ if(curUtt === u) stopSpeak(); };
+    u.onerror = ()=>{ if(curUtt === u) stopSpeak(); };
+    speaking = true;
+    setSpeakBtn(true);
+    speechSynthesis.speak(u);
+  }catch(e){ toast('朗读失败啦'); stopSpeak(); }
+}
+
+/* ================= 通用提示 ================= */
+let toastTimer = null;
+function toast(msg){
+  const el = $('#toast');
+  el.textContent = msg; el.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(()=>el.classList.remove('show'), 1800);
+}
+
+/* ================= 皮肤 ================= */
+function applySkin(id){
+  const ok = SKINS.some(s => s.id === id) ? id : 'magic';
+  document.documentElement.setAttribute('data-skin', ok);
+}
+function setSkin(id){
+  const a = acc(); if(a){ a.skin = id; saveDB(); }
+  applySkin(id);
+  renderSkins();
+}
+
+/* ================= 路由 ================= */
+let view = 'login';
+function showView(v){
+  view = v;
+  document.body.dataset.view = v;
+  ['login','home','records','custom','print'].forEach(k=>{
+    const el = $('#view-' + k);
+    if(el) el.classList.toggle('hidden', k !== v);
+  });
+  $('#typing').classList.add('hidden');
+  window.scrollTo({top:0, behavior:'instant'});
+}
+function refresh(){
+  renderHeader();
+  if(view === 'login') renderLogin();
+  if(view === 'home') renderHome();
+  if(view === 'records') renderRecords();
+  if(view === 'custom') renderCustomList();
+  if(view === 'print') renderPrint();
+}
+
+/* ================= 头部 ================= */
+function renderHeader(){
+  const a = acc();
+  $('#curAva').textContent = a ? a.avatar : '🐭';
+  $('#curName').textContent = a ? a.name : '选择账号';
+  $$('[data-mascot]').forEach(el=>{ el.innerHTML = MASCOT; });
+}
+
+/* ================= 选账号 ================= */
+function renderLogin(){
+  const grid = $('#accGrid'); grid.innerHTML = '';
+  db.accounts.forEach(a=>{
+    const d = db.data[a.id] || {records:[]};
+    const card = document.createElement('div');
+    card.className = 'acc-card';
+    card.innerHTML = `<div class="big">${a.avatar}</div>
+      <div class="nm">${esc(a.name)}</div>
+      <div class="meta">练过 ${(d.records||[]).length} 次</div>`;
+    card.onclick = ()=>{
+      db.current = a.id; saveDB();
+      applySkin(a.skin || 'magic');
+      showView('home'); refresh();
+      toast(`欢迎回来，${a.name}！`);
+    };
+    grid.appendChild(card);
+  });
+  const add = document.createElement('div');
+  add.className = 'acc-card add';
+  add.innerHTML = '<div><div class="plus">＋</div><div>新同学</div></div>';
+  add.onclick = ()=> openAccSheet(true);
+  grid.appendChild(add);
+}
+
+/* ================= 首页 ================= */
+let curCat = 'finger';
+function lessonsOf(cat){
+  if(cat === 'custom'){
+    return accData().custom.map(c => ({
+      id: c.id, cat: 'custom', title: c.title, lines: c.lines, custom: true
+    }));
+  }
+  return LESSONS.filter(l => l.cat === cat);
+}
+function allLessons(){
+  return LESSONS.concat(accData().custom.map(c=>({id:c.id, cat:'custom', title:c.title, lines:c.lines, custom:true})));
+}
+function lessonStars(id){
+  const recs = accData().records.filter(r => r.lessonId === id);
+  return recs.reduce((m,r)=>Math.max(m, r.stars||0), 0);
+}
+function firstPinyin(lesson){
+  for(const line of lesson.lines){
+    for(const t of line){
+      if(t.p){ return t.d; }
+    }
+  }
+  return '';
+}
+function firstHanzi(lesson){
+  for(const line of lesson.lines){
+    for(const t of line){
+      if(t.h) return t.h;
+    }
+  }
+  return (lesson.lines[0] && lesson.lines[0][0] && lesson.lines[0][0].d) || '';
+}
+
+function renderHome(){
+  const a = acc();
+  if(!a){ showView('login'); return; }
+  const d = accData();
+  const hour = new Date().getHours();
+  const hi = hour < 11 ? '早上好' : hour < 18 ? '下午好' : '晚上好';
+  $('#hello').textContent = `${hi}，${a.name}！`;
+  const totalSec = d.records.reduce((s,r)=>s+(r.sec||0),0);
+  const bestWpm = d.records.reduce((m,r)=>Math.max(m, r.wpm||0), 0);
+  const todayN = d.records.filter(r=>sameDay(r.at, Date.now())).length;
+  $('#heroMini').innerHTML = `
+    <span class="chip">🔥 今天 ${todayN} 次</span>
+    <span class="chip">⏱ 累计 ${fmtSpan(totalSec).v} ${fmtSpan(totalSec).u}</span>
+    <span class="chip">⚡ 最快 ${bestWpm} 字/分</span>`;
+  $('#heroTip').textContent = d.records.length
+    ? '练完一小节就休息一下眼睛哦。'
+    : '第一次来，先试试“指法基础”第一课吧。';
+
+  // tabs
+  const tabs = $('#tabs'); tabs.innerHTML = '';
+  CATS.forEach(c=>{
+    const b = document.createElement('button');
+    b.className = 'tab' + (c.id === curCat ? ' on' : '');
+    b.textContent = c.name;
+    b.onclick = ()=>{ curCat = c.id; renderHome(); };
+    tabs.appendChild(b);
+  });
+
+  // lessons
+  const list = lessonsOf(curCat);
+  const grid = $('#lessonGrid'); grid.innerHTML = '';
+  if(curCat === 'custom'){
+    renderCustomArea();
+  } else {
+    $('#customArea').innerHTML = '';
+  }
+  if(!list.length){
+    grid.innerHTML = `<div class="empty" style="grid-column:1/-1">
+      ${curCat==='custom' ? '还没有自己的课程，点上面“新建课程”试试' : '这一类还没有内容'}
+    </div>`;
+    return;
+  }
+  list.forEach((l, i)=>{
+    const stars = lessonStars(l.id);
+    const el = document.createElement('div');
+    el.className = 'lesson' + (stars ? ' done' : '');
+    const zi = firstHanzi(l);
+    const drill = l.lines[0] && l.lines[0][0] && !l.lines[0][0].h;
+    el.innerHTML = `
+      <span class="no">${i+1}</span>
+      <div class="py">${drill ? '指法练习' : esc(firstPinyin(l))}</div>
+      <div class="zi" style="${zi.length>2?'font-size:30px':''}">${esc(zi)}</div>
+      <div class="tt${l.title.length>=8?' xs':l.title.length>=6?' s':''}"><i>《</i>${esc(l.title)}<i>》</i></div>
+      <div class="st">${starHTML(stars)}</div>`;
+    el.onclick = ()=>openTyping(l);
+    grid.appendChild(el);
+  });
+}
+function starHTML(n){
+  let s = '';
+  for(let i=0;i<3;i++) s += `<span class="${i<n?'':'star-off'}">★</span>`;
+  return s;
+}
+function renderCustomArea(){
+  const area = $('#customArea');
+  area.innerHTML = `<div class="section-title">我的课程<small>自己粘的课文都在这里</small></div>
+    <div style="display:flex;gap:10px;flex-wrap:wrap">
+      <button class="btn sm" id="btnManageCustom">管理我的课程</button>
+      <button class="btn sm ghost" id="btnNewCustom2">+ 新建课程</button>
+    </div>`;
+  $('#btnManageCustom').onclick = ()=>{ showView('custom'); renderCustomList(); };
+  $('#btnNewCustom2').onclick = ()=> openCustomSheet(null);
+}
+
+/* ================= 记录 ================= */
+function sameDay(ts, ref){
+  const a = new Date(ts), b = new Date(ref);
+  return a.getFullYear()===b.getFullYear() && a.getMonth()===b.getMonth() && a.getDate()===b.getDate();
+}
+function fmtSpan(sec){
+  sec = Math.round(sec || 0);
+  if(sec < 60) return { v: sec, u: '秒' };
+  if(sec < 3600) return { v: Math.round(sec/60), u: '分钟' };
+  return { v: (sec/3600).toFixed(1), u: '小时' };
+}
+function fmtTime(sec){
+  sec = Math.round(sec||0);
+  if(sec < 60) return sec + '"';
+  return Math.floor(sec/60) + "'" + String(sec%60).padStart(2,'0') + '"';
+}
+function renderRecords(){
+  const a = acc(); if(!a) return;
+  const d = accData();
+  const recs = d.records.slice().sort((x,y)=>y.at-x.at);
+  $('#recWho').textContent = a.avatar + ' ' + a.name;
+  const total = recs.length;
+  const totalSec = recs.reduce((s,r)=>s+(r.sec||0),0);
+  const dur = fmtSpan(totalSec);
+  const best = recs.reduce((m,r)=>Math.max(m, r.wpm||0), 0);
+  const avgAcc = total ? Math.round(recs.reduce((s,r)=>s+(r.acc||0),0)/total) : 0;
+  $('#kpiRow').innerHTML = `
+    <div class="kpi"><b>${total}</b><span>练习次数</span></div>
+    <div class="kpi"><b>${dur.v}<small style="font-size:14px"> ${dur.u}</small></b><span>累计练习时长</span></div>
+    <div class="kpi"><b>${best}</b><span>最快速度（字/分）</span></div>
+    <div class="kpi"><b>${avgAcc}%</b><span>平均准确率</span></div>`;
+
+  // 7天柱状图
+  const days = [];
+  for(let i=6;i>=0;i--){
+    const t = new Date(); t.setHours(0,0,0,0); t.setDate(t.getDate()-i);
+    const n = recs.filter(r=>sameDay(r.at, t.getTime())).length;
+    days.push({label:(t.getMonth()+1)+'/'+t.getDate(), n});
+  }
+  const maxN = Math.max(1, ...days.map(x=>x.n));
+  $('#chart').innerHTML = days.map(x=>`
+    <div class="bar">
+      <i style="height:${Math.max(4, Math.round(x.n/maxN*100))}%"></i>
+      <span>${x.label}<br>${x.n}次</span>
+    </div>`).join('');
+
+  const box = $('#recTableBox');
+  if(!recs.length){
+    box.innerHTML = '<div class="empty">还没有记录，去练一课吧</div>';
+    return;
+  }
+  box.innerHTML = `<table class="rec"><thead><tr>
+      <th>课程</th><th>日期</th><th>速度</th><th>准确率</th><th>用时</th><th>星星</th>
+    </tr></thead><tbody>
+    ${recs.slice(0,20).map(r=>`<tr>
+      <td><b>${esc(r.title)}</b></td>
+      <td>${new Date(r.at).getMonth()+1}/${new Date(r.at).getDate()} ${String(new Date(r.at).getHours()).padStart(2,'0')}:${String(new Date(r.at).getMinutes()).padStart(2,'0')}</td>
+      <td>${r.wpm} 字/分</td>
+      <td>${r.acc}%</td>
+      <td>${fmtTime(r.sec)}</td>
+      <td style="color:#FFB01F;letter-spacing:2px">${'★'.repeat(r.stars||0)}</td>
+    </tr>`).join('')}
+    </tbody></table>`;
+}
+
+/* ================= 我的课程列表 ================= */
+function renderCustomList(){
+  const list = $('#customList');
+  const items = accData().custom;
+  if(!items.length){
+    list.innerHTML = '<div class="empty">还没有自己的课程，点右上角“新建课程”把课文粘进来</div>';
+    return;
+  }
+  list.innerHTML = '';
+  items.forEach(c=>{
+    const chars = c.lines.reduce((s,l)=>s + l.filter(t=>t.h && t.p).length, 0);
+    const el = document.createElement('div');
+    el.className = 'custom-item';
+    el.innerHTML = `<div>
+        <div class="ttl">${esc(c.title)}</div>
+        <div class="meta">${c.lines.length} 行 · ${chars} 个字 · 最好 ${lessonStars(c.id)} 颗星</div>
+      </div>
+      <div class="acts">
+        <button class="btn sm" data-act="play">开始练</button>
+        <button class="btn sm ghost" data-act="print">打印</button>
+        <button class="btn sm ghost" data-act="edit">编辑</button>
+        <button class="btn sm ghost" data-act="del">删除</button>
+      </div>`;
+    el.querySelector('[data-act=play]').onclick = ()=> openTyping({id:c.id, cat:'custom', title:c.title, lines:c.lines, custom:true});
+    el.querySelector('[data-act=print]').onclick = ()=>{ showView('print'); $('#printLesson').value = c.id; renderPrint(); };
+    el.querySelector('[data-act=edit]').onclick = ()=> openCustomSheet(c);
+    el.querySelector('[data-act=del]').onclick = ()=>{
+      if(!confirm(`确定删掉《${c.title}》吗？删了就找不回来了`)) return;
+      const d = accData();
+      d.custom = d.custom.filter(x=>x.id !== c.id);
+      saveDB(); renderCustomList();
+      toast('删掉了');
+    };
+    list.appendChild(el);
+  });
+}
+
+/* ================= 自定义课程编辑 ================= */
+let editingCustomId = null;
+let pendingLines = null;
+
+function openCustomSheet(lesson){
+  editingCustomId = lesson ? lesson.id : null;
+  $('#customTitle').textContent = lesson ? '编辑课程' : '新建课程';
+  $('#customName').value = lesson ? lesson.title : '';
+  $('#customText').value = lesson ? linesToText(lesson.lines) : '';
+  $('#calibBox').innerHTML = '';
+  $('#calibHint').textContent = '粘贴后点一下，拼音会自动出来，可以逐个修改';
+  pendingLines = lesson ? JSON.parse(JSON.stringify(lesson.lines)) : null;
+  if(pendingLines) renderCalib();
+  $('#customSheet').classList.remove('hidden');
+}
+function linesToText(lines){
+  return lines.map(l=>l.map(t=>t.h || t.d).join('')).join('\n');
+}
+function parseText(text){
+  const lines = [];
+  String(text).split(/\r?\n/).forEach(raw=>{
+    const s = raw.trim();
+    if(!s) return;
+    const tokens = [];
+    let buf = '';
+    const flush = ()=>{
+      if(buf){
+        tokens.push({ h:'', d:buf, p:toneStrip(buf) });
+        buf = '';
+      }
+    };
+    for(const ch of s){
+      if(/[a-zA-ZüÜ]/.test(ch) && buf.length === 0 && /[a-zA-Z]/.test(ch)){
+        buf += ch;
+      } else if(buf && /[a-zA-ZüÜ]/.test(ch)){
+        buf += ch;
+      } else {
+        flush();
+        if(/[\u3400-\u9fa5]/.test(ch)){
+          const d = DICT[ch] || ch;
+          tokens.push({ h:ch, d:d, p:toneStrip(d) });
+        } else if(/[，。！？、；：“”‘’（）《》…—,.!?;:]/.test(ch)){
+          tokens.push({ h:ch, d:'', p:null });
+        }
+      }
+    }
+    flush();
+    if(tokens.length) lines.push(tokens);
+  });
+  return lines;
+}
+function renderCalib(){
+  const box = $('#calibBox');
+  box.innerHTML = '';
+  let idx = 0;
+  pendingLines.forEach(line=>{
+    line.forEach(t=>{
+      if(t.p === null) return;
+      const cell = document.createElement('div');
+      cell.className = 'cell';
+      const sp = document.createElement('span');
+      sp.textContent = t.h || t.d;
+      const inp = document.createElement('input');
+      inp.type = 'text'; inp.value = t.d; inp.dataset.idx = idx++;
+      inp.oninput = ()=>{ t.d = inp.value.trim(); t.p = toneStrip(t.d); };
+      cell.appendChild(sp); cell.appendChild(inp);
+      box.appendChild(cell);
+    });
+  });
+  $('#calibHint').textContent = '拼音不对就直接在上面的小框里改，改完点保存';
+}
+function saveCustom(){
+  const name = $('#customName').value.trim() || '没名字的课程';
+  if(!pendingLines) pendingLines = parseText($('#customText').value);
+  if(!pendingLines || !pendingLines.length){ toast('还没粘内容呢'); return; }
+  for(const line of pendingLines){
+    for(const t of line){
+      if(t.p !== null && !/^[a-zv]+$/.test(t.p)){
+        toast('有一个字还没拼音：' + (t.h || t.d) + '，请在上面的小框里补上');
+        return;
+      }
+    }
+  }
+  const d = accData();
+  if(editingCustomId){
+    const c = d.custom.find(x=>x.id === editingCustomId);
+    if(c){ c.title = name; c.lines = pendingLines; c.updatedAt = Date.now(); }
+  } else {
+    d.custom.unshift({ id: uid('c'), title: name, lines: pendingLines, createdAt: Date.now() });
+  }
+  saveDB();
+  $('#customSheet').classList.add('hidden');
+  pendingLines = null;
+  toast('存好啦');
+  curCat = 'custom';
+  if(view === 'custom') renderCustomList(); else { showView('home'); renderHome(); }
+  if(view === 'print') renderPrint();
+}
+
+/* ================= 打印 ================= */
+let printLessonId = null;
+function fillPrintSelect(){
+  const sel = $('#printLesson');
+  const groups = {};
+  allLessons().forEach(l=>{ (groups[l.cat] = groups[l.cat] || []).push(l); });
+  sel.innerHTML = '';
+  CATS.forEach(c=>{
+    const arr = groups[c.id];
+    if(!arr || !arr.length) return;
+    const og = document.createElement('optgroup');
+    og.label = c.name;
+    arr.forEach(l=>{
+      const o = document.createElement('option');
+      o.value = l.id; o.textContent = l.title;
+      og.appendChild(o);
+    });
+    sel.appendChild(og);
+  });
+  sel.onchange = ()=>{ printLessonId = sel.value; renderPrint(); };
+  if(!printLessonId || !allLessons().some(l=>l.id===printLessonId)){
+    const firstText = allLessons().find(l => l.lines.some(x => x.some(t => t.h)));
+    printLessonId = (firstText || allLessons()[0] || {}).id || null;
+  }
+  if(printLessonId) sel.value = printLessonId;
+}
+function renderPrint(){
+  fillPrintSelect();
+  const lesson = allLessons().find(l=>l.id===printLessonId);
+  const paper = $('#paper');
+  paper.className = 'paper ' + ($('#printLayout').value === 'tian' ? 'tian' : 'plain') + ' ' + $('#printSize').value;
+  if(!lesson){ paper.innerHTML = '<div class="empty">没有可以打印的内容</div>'; return; }
+  const hasHanzi = lesson.lines.some(l => l.some(t => t.h));
+  if(!hasHanzi && $('#printLayout').value === 'tian'){
+    $('#printLayout').value = 'plain';
+    paper.className = 'paper plain ' + $('#printSize').value;
+  }
+  const layout = $('#printLayout').value;
+  const a = acc();
+  const rows = lesson.lines.map(line=>{
+    const cells = line.map(t=>{
+      if(t.p === null || (!t.h && !t.d)) return `<div class="p-cell"><span class="p-hz">${esc(t.h)}</span></div>`;
+      if(layout === 'tian'){
+        return `<div class="p-cell grid"><span class="p-py">${esc(t.d)}</span><span class="p-hz">${esc(t.h || '')}</span></div>`;
+      }
+      return `<div class="p-cell"><span class="p-py">${esc(t.d)}</span><span class="p-hz">${esc(t.h || t.d)}</span></div>`;
+    }).join('');
+    return `<div class="p-row">${cells}</div>`;
+  }).join('<div style="height:4mm"></div>');
+  paper.innerHTML = `<h1>${esc(lesson.title)}</h1>
+    <p class="p-sub">${a ? '练习人：' + esc(a.name) + ' · ' : ''}${new Date().toLocaleDateString('zh-CN')} · 心心的打字乐园</p>
+    ${rows}
+    <div class="p-foot">拼音在上，汉字在下 · 打完记得读一遍</div>`;
+}
+
+/* ================= 打字引擎 ================= */
+const ty = { lesson:null, steps:[], pages:[], page:0, idx:0, errors:0, startAt:0, timer:null, done:false, kbOn:true };
+let undoHinted = false;
+
+/* Mac 键盘：数字/符号键都是「上档符号 + 下档字符」两行标注（照打字鸭键盘图） */
+const KB_ROWS = [
+  // 数字行
+  [['`','~\n`','','1'],['1','!\n1','','1'],['2','@\n2','','1'],['3','#\n3','','1'],['4','$\n4','','1'],['5','%\n5','','1'],
+   ['6','^\n6','','1'],['7','&\n7','','1'],['8','*\n8','','1'],['9','(\n9','','1'],['0',')\n0','','1'],['-','_\n-','','1'],['=','+\n=','','1'],
+   ['back','back','','1.5']],
+  // 上排
+  [['tab','tab','','1.5'],['q','Q','lp','1'],['w','W','lr','1'],['e','E','lm','1'],['r','R','li','1'],['t','T','li','1'],
+   ['y','Y','ri','1'],['u','U','rm','1'],['i','I','rm','1'],['o','O','rr','1'],['p','P','rp','1'],
+   ['[','{\n[','','1'],[']','}\n]','','1'],['\\','|\n\\','','1']],
+  // 中排
+  [['caps','capslock','','1.8'],['a','A','lp','1'],['s','S','lr','1'],['d','D','lm','1'],['f','F','li','1'],['g','G','li','1'],
+   ['h','H','ri','1'],['j','J','ri','1'],['k','K','rm','1'],['l','L','rr','1'],[';',':\n;','rp','1'],["'","\"\n'",'','1'],
+   ['enter','enter','','1.8']],
+  // 下排
+  [['shift-l','shift','','2.25'],['z','Z','lp','1'],['x','X','lr','1'],['c','C','lm','1'],['v','V','li','1'],['b','B','li','1'],
+   ['n','N','ri','1'],['m','M','ri','1'],[',','<\n,','rm','1'],['.','>\n.','rr','1'],['/','?\n/','rp','1'],
+   ['shift-r','shift','','2.25']],
+  // 空格行
+  [['ctrl-l','ctrl','','1.15'],['opt-l','option','','1.35'],['cmd-l','command','','1.75'],
+   ['space','space','th','5.6'],
+   ['cmd-r','command','','1.75'],['opt-r','option','','1.35'],['ctrl-r','ctrl','','1.15']]
+];
+const FINGER_NAME = {
+  lp:'左手小指', lr:'左手无名指', lm:'左手中指', li:'左手食指',
+  ri:'右手食指', rm:'右手中指', rr:'右手无名指', rp:'右手小指', th:'大拇指'
+};
+const keyEls = {};
+
+function buildKeyboard(){
+  const kb = $('#kb');
+  if(kb.dataset.built) return;
+  kb.innerHTML = '';
+  KB_ROWS.forEach((row, ri)=>{
+    const r = document.createElement('div');
+    r.className = 'kb-row' + (ri === 0 ? ' r-num' : '') + (ri === KB_ROWS.length - 1 ? ' r-bot' : '');
+    row.forEach(([id, label, finger, grow])=>{
+      const k = document.createElement('div');
+      k.className = 'key' + (finger ? ' f-' + finger : '') + (id.length === 1 && /[a-z]/.test(id) ? ' alpha' : '');
+      k.style.flexGrow = grow || 1;
+      if(['f','j'].includes(id)) k.classList.add('home');
+      if(id === 'enter' || id === 'space' || id === 'back' || /^[a-z]$/.test(id)){ k.dataset.key = id; keyEls[id] = k; }
+      const parts = String(label).split('\n');
+      if(parts.length === 2){
+        const box = document.createElement('span');
+        box.className = 'k2';
+        parts.forEach(p=>{ const s = document.createElement('span'); s.textContent = p; box.appendChild(s); });
+        k.appendChild(box);
+      } else {
+        k.textContent = label;
+      }
+      if(id === 'back') k.addEventListener('click', ()=>undoChar());
+      r.appendChild(k);
+    });
+    kb.appendChild(r);
+  });
+  kb.dataset.built = '1';
+}
+
+function openTyping(lesson){
+  if(!lesson || !lesson.lines || !lesson.lines.length){ toast('这课还没有内容'); return; }
+  stopSpeak();
+  ty.lesson = lesson;
+  ty.idx = 0; ty.errors = 0; ty.startAt = 0; ty.done = false;
+  const catName = (CATS.find(c=>c.id===lesson.cat)||{}).name || '';
+  const list = lessonsOf(lesson.cat);
+  const no = list.findIndex(l=>l.id===lesson.id) + 1;
+  $('#crumbCat').textContent = catName;
+  $('#crumbIdx').textContent = '第 ' + (no || 1) + ' 课';
+  $('#crumbTitle').textContent = lesson.title;
+  buildKeyboard();
+  buildText(lesson);
+  resetStats();
+  markCurrent();
+  updateKeyboard();
+  $('#typing').classList.remove('hidden');
+  $('#kbWrap').classList.toggle('kb-hidden', !ty.kbOn);
+  document.body.classList.add('typing-open');
+  fitKeyboard();
+  requestAnimationFrame(()=>{ fitKeyboard(); fitAll(); goPage(0,false); positionHands(); });
+  // 首帧布局可能还没稳定，补两拍再对齐一次手掌与 F/J
+  setTimeout(()=>{ fitKeyboard(); fitAll(); positionHands(); }, 120);
+  setTimeout(()=>{ fitKeyboard(); positionHands(); }, 360);
+  if(db.current){
+  accData().lastLesson = lesson.id; saveDB();
+  }
+  clearInterval(ty.timer);
+  ty.timer = setInterval(tick, 200);
+  setTimeout(()=>{ try{ document.activeElement && document.activeElement.blur(); }catch(e){} }, 30);
+}
+
+function buildText(lesson){
+  const wrap = $('#lines');
+  wrap.innerHTML = '';
+  ty.steps = [];
+  ty.pages = [];
+  ty.page = 0;
+  lesson.lines.forEach((line, li)=>{
+    const page = document.createElement('div');
+    page.className = 'tpage';
+    const tl = document.createElement('div');
+    tl.className = 'tline';
+
+    let firstTypedInLine = true;
+    line.forEach(t=>{
+      if(t.p === null){
+        const s = document.createElement('span');
+        s.className = 'punct'; s.textContent = t.h;
+        tl.appendChild(s);
+        return;
+      }
+      if(!firstTypedInLine){
+        const sp = document.createElement('span');
+        sp.className = 'sp';
+        tl.appendChild(sp);
+      }
+      firstTypedInLine = false;
+
+      const tok = document.createElement('div');
+      tok.className = 'tok' + (t.h ? '' : ' drill');
+      const py = document.createElement('div'); py.className = 'py';
+      const hz = document.createElement('div'); hz.className = 'hz';
+      const letters = Array.from(t.p);
+      const shown = Array.from(t.d || t.p);
+      const holder = t.h ? py : hz;
+      letters.forEach((ch, i)=>{
+        const i2 = document.createElement('i');
+        i2.textContent = shown[i] || ch;
+        holder.appendChild(i2);
+        ty.steps.push({ el:i2, ch:ch, kind:'letter', tok:tok, page:li });
+      });
+      if(t.h) hz.textContent = t.h;
+      tok.appendChild(py);
+      tok.appendChild(hz);
+      tl.appendChild(tok);
+    });
+
+    const en = document.createElement('span');
+    en.className = 'tk-enter';
+    en.textContent = '⏎';
+    tl.appendChild(en);
+    ty.steps.push({ el:en, ch:'Enter', kind:'enter', page:li });
+
+    page.appendChild(tl);
+    wrap.appendChild(page);
+    ty.pages.push(page);
+  });
+
+  $('#tyHint').innerHTML = '';
+  $('#progBar').style.width = '0%';
+  requestAnimationFrame(()=>{
+    ty.pages.forEach(p=>fitLine(p));
+    goPage(0, false);
+  });
+}
+
+/* 每一行单独算字号：先给大字号，放不下再缩 */
+function fitLine(page){
+  const tl = page.firstElementChild;
+  const box = $('.textbox');
+  if(!tl || !box) return;
+  // 起始字号放大；放不下先靠换行，实在不行再缩，最低留 36px 保证看清
+  let hz = 70, py = 34, guard = 0;
+  const apply = ()=>{
+    tl.style.setProperty('--hz', hz + 'px');
+    tl.style.setProperty('--py', py + 'px');
+  };
+  apply();
+  const maxW = box.clientWidth - 52, maxH = box.clientHeight - 26;
+  // 行末 ⏎ 被挤到下一行也算放不下，继续缩一点
+  const enterEl = tl.querySelector('.tk-enter');
+  const toks = tl.querySelectorAll('.tok');
+  const lastTok = toks.length ? toks[toks.length - 1] : null;
+  const enterWrapped = ()=>{
+    if(!enterEl || !lastTok) return false;
+    const eb = enterEl.getBoundingClientRect(), lb = lastTok.getBoundingClientRect();
+    return eb.top >= lb.bottom - 4;   // ⏎ 整个落到最后一个字下面 = 被挤换行了
+  };
+  while(guard < 40 && (tl.scrollWidth > maxW + 2 || tl.scrollHeight > maxH || enterWrapped()) && hz > 36){
+    hz -= 2; py = Math.max(18, Math.round(hz * 0.49));
+    apply(); guard++;
+  }
+}
+
+function fitAll(){ ty.pages.forEach(p=>fitLine(p)); }
+
+/* 翻行：自己写补间，避免 scroll-behavior:smooth 在部分内核里失效 */
+let pageTween = 0;
+function goPage(i, smooth){
+  const box = $('.textbox'), p = ty.pages[i];
+  if(!box || !p) return;
+  const br = box.getBoundingClientRect(), pr = p.getBoundingClientRect();
+  const to = Math.max(0, Math.round(box.scrollTop + (pr.top - br.top)));
+  cancelAnimationFrame(pageTween);
+  if(smooth === false){ box.scrollTop = to; return; }
+  const from = box.scrollTop, dt = 300, t0 = performance.now();
+  if(Math.abs(to - from) < 2) return;
+  box.classList.add('nosnap');
+  const step = (t)=>{
+    const k = Math.min(1, (t - t0) / dt);
+    const e = 1 - Math.pow(1 - k, 3);
+    box.scrollTop = from + (to - from) * e;
+    if(k < 1){ pageTween = requestAnimationFrame(step); }
+    else { box.classList.remove('nosnap'); }
+  };
+  pageTween = requestAnimationFrame(step);
+  // 兜底：rAF 被暂停（切后台/无渲染）时也保证最终落位
+  clearTimeout(goPage._t);
+  goPage._t = setTimeout(()=>{ if(box.classList.contains('nosnap')){ box.scrollTop = to; box.classList.remove('nosnap'); } }, dt + 60);
+}
+
+function resetStats(){
+  $('#stSpeed').textContent = '0';
+  $('#stAcc').textContent = '100%';
+  $('#stTime').textContent = '0"';
+  $('#stProg').textContent = '0%';
+}
+
+function curStep(){ return ty.steps[ty.idx] || null; }
+
+function markCurrent(){
+  $$('#lines .cur').forEach(e=>e.classList.remove('cur'));
+  $$('#lines .active').forEach(e=>e.classList.remove('active'));
+  const s = curStep();
+  if(!s) return;
+  s.el.classList.add('cur');
+  if(s.kind === 'letter' && s.tok) s.tok.classList.add('active');
+  if(typeof s.page === 'number' && s.page !== ty.page){
+    ty.page = s.page;
+    goPage(s.page, true);
+  }
+}
+
+/* 每打完一行，在顶部导航栏闪一句鼓励（不挡正在打的字） */
+let cheerTimer = null;
+function cheerLine(){
+  const el = $('#tyFlash');
+  if(!el) return;
+  const pool = ['很好！', '这行拿下！', '手速不错！', '棒棒的！', '稳得很！'];
+  const tip = pool[Math.floor(Math.random()*pool.length)];
+  const sec = Math.max(1, (Date.now() - ty.startAt) / 1000);
+  const wpm = Math.max(1, Math.round((ty.idx / 5) / (sec / 60)));
+  el.innerHTML = `<i>★</i>这一行打完啦 · ${wpm} 字/分，${tip}`;
+  el.classList.add('show');
+  clearTimeout(cheerTimer);
+  cheerTimer = setTimeout(()=>el.classList.remove('show'), 2200);
+}
+
+function markTokDone(tok){
+  if(!tok) return;
+  const letters = tok.querySelectorAll('i');
+  if(!letters.length) return;
+  let allDone = true, hasErr = false;
+  letters.forEach(x=>{
+    if(x.classList.contains('err')) hasErr = true;
+    if(!x.classList.contains('done') && !x.classList.contains('err')) allDone = false;
+  });
+  if(allDone){
+    tok.classList.add('typed');
+    if(hasErr) tok.classList.add('hasErr');
+  }
+}
+
+/* 键盘区高度跟着键盘实际高度走（矮窗口下会缩键高、收起手掌） */
+function fitKeyboard(){
+  const kb = $('#kb'), wrap = $('#kbWrap');
+  if(!kb || !wrap) return;
+  const kh = kb.getBoundingClientRect().height;
+  const hl = document.querySelector('.hand-l');
+  const hh = hl ? hl.getBoundingClientRect().height : 0;
+  if(kh > 0) wrap.style.height = Math.round(kh + (hh > 0 ? hh - 8 : 10)) + 'px';
+}
+
+function positionHands(){
+  const stage = document.querySelector('.kb-stage');
+  const f = keyEls['f'], j = keyEls['j'];
+  const hl = document.querySelector('.hand-l'), hr = document.querySelector('.hand-r');
+  if(!stage || !f || !j || !hl || !hr) return;
+  const sr = stage.getBoundingClientRect();
+  const fr = f.getBoundingClientRect(), jr = j.getBoundingClientRect();
+  const hw = hl.getBoundingClientRect().width;
+  if(!hw || !fr.width || !sr.width) return;
+  // 食指中心位于手宽的比例（左 169/240，右 71/240）
+  hl.style.right = 'auto';
+  hr.style.right = 'auto';
+  hl.style.left = Math.round(fr.left - sr.left + fr.width/2 - hw*(169/240)) + 'px';
+  hr.style.left = Math.round(jr.left - sr.left + jr.width/2 - hw*(71/240)) + 'px';
+}
+
+function keyNameOf(step){
+  if(!step) return null;
+  if(step.kind === 'space') return ' ';
+  if(step.kind === 'enter') return 'enter';
+  return step.ch;
+}
+
+function highlightFinger(f){
+  $$('.hand .fg').forEach(el=>el.classList.remove('on'));
+  if(!f) return;
+  if(f === 'th'){ $$('.hand .fg.f-th').forEach(el=>el.classList.add('on')); return; }
+  const el = document.querySelector('.hand .fg.f-' + f);
+  if(el) el.classList.add('on');
+}
+
+function updateKeyboard(){
+  Object.values(keyEls).forEach(k=>k.classList.remove('cur','next'));
+  const s = curStep();
+  if(!s) return;
+  const k = keyEls[keyNameOf(s)];
+  if(k) k.classList.add('cur');
+  const n = ty.steps[ty.idx + 1];
+  if(n){
+    const nk = keyEls[keyNameOf(n)];
+    if(nk) nk.classList.add('next');
+  }
+  // 提示文字
+  const hint = $('#tyHint');
+  if(s.kind === 'enter'){
+    highlightFinger('rp');
+    hint.innerHTML = '<span>这一行打完啦，按 <b class="kbd">enter</b> 换下一行</span>';
+    return;
+  }
+  if(s.kind === 'space'){
+    highlightFinger('th');
+    hint.innerHTML = '<span>这个词打完啦，按 <b class="kbd">空格</b> 到下一个</span>';
+  } else {
+    const finger = keyEls[s.ch] ? (Array.from(keyEls[s.ch].classList).find(c=>c.startsWith('f-'))||'') : '';
+    const fn = finger ? FINGER_NAME[finger.slice(2)] : '';
+    highlightFinger(finger ? finger.slice(2) : '');
+    const note = /[üǖǘǚǜv]/.test(s.el.textContent) ? '　<span class="chip">ü 打 v 键</span>' : '';
+    hint.innerHTML = `<span>用 ${fn || '键盘'} 按 <b class="kbd">${s.ch === ' ' ? '空格' : esc(s.ch)}</b></span>${note}`;
+  }
+}
+
+function tick(){
+  if(!ty.startAt || ty.done) return;
+  const sec = (Date.now() - ty.startAt) / 1000;
+  const wpm = Math.round((ty.idx / 5) / Math.max(sec/60, 0.05));
+  $('#stSpeed').textContent = wpm;
+  $('#stTime').textContent = fmtTime(sec);
+  $('#stAcc').textContent = calcAcc() + '%';
+  $('#stProg').textContent = Math.round(ty.idx / ty.steps.length * 100) + '%';
+  $('#progBar').style.width = Math.round(ty.idx / ty.steps.length * 100) + '%';
+}
+function calcAcc(){
+  const total = ty.idx + ty.errors;
+  return total ? Math.round(ty.idx / total * 100) : 100;
+}
+
+function handleChar(ch){
+  if(ty.done) return;
+  const s = curStep();
+  if(!s) return;
+  if(!ty.startAt) ty.startAt = Date.now();
+  if(ch === s.ch){
+    s.el.classList.remove('cur');
+    s.el.classList.add('done');
+    if(s.tok) markTokDone(s.tok);
+    ty.idx++;
+    sndOK();
+    if(s.kind === 'enter') cheerLine();
+    if(ty.idx >= ty.steps.length){ finish(); return; }
+    markCurrent(); updateKeyboard(); tick();
+  } else {
+    ty.errors++;
+    sndErr();
+    if(!undoHinted){ undoHinted = true; toast('打错了没关系，按 back 可以退回去重打'); }
+    // 按到的那颗键闪红
+    const k = keyEls[ch] || keyEls[ch === 'Enter' ? 'enter' : ch];
+    if(k){ k.classList.add('wrong'); setTimeout(()=>k.classList.remove('wrong'), 420); }
+    if(s.kind === 'letter'){
+      // 打错也往前走：当前字母标红，这个字也标红，直接进入下一个字母
+      s.el.classList.remove('cur');
+      s.el.classList.add('err');
+      if(s.tok){ s.tok.classList.add('hasErr'); markTokDone(s.tok); }
+      ty.idx++;
+      const t = s.tok;
+      if(t){ t.classList.remove('shake'); void t.offsetWidth; t.classList.add('shake'); }
+      if(ty.idx >= ty.steps.length){ finish(); return; }
+      markCurrent(); updateKeyboard(); tick();
+    } else {
+      const t = s.tok;
+      if(t){ t.classList.remove('shake'); void t.offsetWidth; t.classList.add('shake'); }
+      $('#stAcc').textContent = calcAcc() + '%';
+    }
+  }
+}
+
+/* 退格：把上一个字退回来重打（打错的也能退） */
+function undoChar(){
+  if(ty.done || ty.idx <= 0) return;
+  ty.idx--;
+  const s = ty.steps[ty.idx];
+  if(!s) return;
+  s.el.classList.remove('done','err');
+  if(s.tok){
+    s.tok.classList.remove('typed','hasErr','shake');
+    if(s.tok.querySelector('i.err')) s.tok.classList.add('hasErr');   // 退回到还有错字母的字，保持红色
+  }
+  sndOK();
+  const k = keyEls['back'];
+  if(k){ k.classList.remove('press'); void k.offsetWidth; k.classList.add('press'); setTimeout(()=>k.classList.remove('press'), 140); }
+  markCurrent(); updateKeyboard(); tick();
+}
+
+function finish(){
+  ty.done = true;
+  clearInterval(ty.timer);
+  const sec = Math.max(1, (Date.now() - ty.startAt) / 1000);
+  const wpm = Math.round((ty.steps.length / 5) / (sec / 60));
+  const acc = calcAcc();
+  let stars = 1;
+  if(acc >= 95 && wpm >= 4) stars = 3;
+  else if(acc >= 85) stars = 2;
+  const d = accData();
+  const prevBest = d.records.filter(r=>r.lessonId === ty.lesson.id).reduce((m,r)=>Math.max(m, r.wpm||0), 0);
+  d.records.push({
+    lessonId: ty.lesson.id, title: ty.lesson.title,
+    wpm, acc, sec: Math.round(sec), stars, at: Date.now()
+  });
+  saveDB();
+  sndWin();
+
+  $('#resStars').innerHTML = [0,1,2].map(i=>`<span style="animation-delay:${i*0.12}s">${i<stars?'★':'☆'}</span>`).join('');
+  $('#resStars').style.color = '#FFB01F';
+  $('#resWpm').textContent = wpm;
+  $('#resAcc').textContent = acc + '%';
+  $('#resTime').textContent = fmtTime(sec);
+  const perfect = acc === 100;
+  const records = ['第一次就完成啦！','一字不差，厉害！','你的手指越来越灵活了','键盘开始认识你了'][Math.floor(Math.random()*4)];
+  $('#resTitle').textContent = stars === 3 ? '三颗星！' : stars === 2 ? '两颗星，不错哦' : '完成啦！';
+  $('#resSub').textContent = (perfect ? '全部打对！' : records) + (wpm > prevBest && prevBest > 0 ? ' 还破了纪录！' : '');
+  $('#resultModal').classList.remove('hidden');
+}
+
+function closeResult(){
+  $('#resultModal').classList.add('hidden');
+}
+
+/* ================= 账号弹层 ================= */
+let pickedAvatar = AVATARS[0];
+function openAccSheet(focusName){
+  const grid = $('#sheetAccGrid');
+  grid.innerHTML = '';
+  db.accounts.forEach(a=>{
+    const d = db.data[a.id] || {records:[]};
+    const el = document.createElement('div');
+    el.className = 'acc-card' + (a.id === db.current ? ' done' : '');
+    el.innerHTML = `<div class="big">${a.avatar}</div>
+      <div class="nm">${esc(a.name)}</div>
+      <div class="meta">${(d.records||[]).length} 次</div>
+      <div style="display:flex;gap:6px;justify-content:center;margin-top:8px">
+        <button class="btn sm ghost" style="font-size:12px;padding:3px 8px" data-ren="1">改名</button>
+        <button class="btn sm ghost" style="font-size:12px;padding:3px 8px" data-del="1">删掉</button>
+      </div>`;
+    el.onclick = (e)=>{
+      if(e.target.dataset.ren){
+        e.stopPropagation();
+        const nn = prompt('改成什么名字？', a.name);
+        if(nn && nn.trim()){ a.name = nn.trim().slice(0,8); saveDB(); openAccSheet(); refresh(); }
+        return;
+      }
+      if(e.target.dataset.del){
+        e.stopPropagation();
+        if(db.accounts.length <= 1) return toast('至少留一个账号');
+        if(!confirm(`删掉账号“${a.name}”？练习记录会一起没掉`)) return;
+        db.accounts = db.accounts.filter(x=>x.id !== a.id);
+        delete db.data[a.id];
+        if(db.current === a.id) db.current = db.accounts[0].id;
+        saveDB(); openAccSheet(); refresh();
+        return;
+      }
+      db.current = a.id; saveDB();
+      applySkin(a.skin || 'magic');
+      $('#accSheet').classList.add('hidden');
+      showView('home'); refresh();
+      toast(`换成 ${a.name} 了`);
+    };
+    grid.appendChild(el);
+  });
+  const ap = $('#avaPick');
+  if(!ap.dataset.built){
+    AVATARS.forEach((e,i)=>{
+      const b = document.createElement('button');
+      b.textContent = e;
+      b.className = i === 0 ? 'on' : '';
+      b.onclick = ()=>{ pickedAvatar = e; $$('#avaPick button').forEach(x=>x.classList.remove('on')); b.classList.add('on'); };
+      ap.appendChild(b);
+    });
+    ap.dataset.built = '1';
+  }
+  $('#accSheet').classList.remove('hidden');
+  if(focusName) setTimeout(()=>$('#newName').focus(), 50);
+}
+
+function addAccount(){
+  const name = $('#newName').value.trim();
+  if(!name) return toast('先写个名字吧');
+  const a = { id: uid('a'), name, avatar: pickedAvatar, skin: 'magic', createdAt: Date.now() };
+  db.accounts.push(a);
+  db.data[a.id] = { records:[], custom:[], lastLesson:null };
+  db.current = a.id;
+  saveDB();
+  applySkin('magic');
+  $('#newName').value = '';
+  $('#accSheet').classList.add('hidden');
+  showView('home'); refresh();
+  toast(`${name}，欢迎你！`);
+}
+
+/* ================= 皮肤弹层 ================= */
+function renderSkins(){
+  const box = $('#skinList');
+  if(!box) return;
+  box.innerHTML = '';
+  const cur = (document.documentElement.getAttribute('data-skin') || 'magic');
+  SKINS.forEach(s=>{
+    const b = document.createElement('button');
+    b.className = s.sw + (s.id === cur ? ' on' : '');
+    b.title = s.name;
+    b.textContent = s.emoji;
+    b.onclick = ()=>{ setSkin(s.id); applySkin(s.id); };
+    box.appendChild(b);
+  });
+}
+
+/* ================= 备份 ================= */
+function exportData(){
+  const blob = new Blob([JSON.stringify(db, null, 2)], {type:'application/json'});
+  const a = document.createElement('a');
+  const t = new Date();
+  a.href = URL.createObjectURL(blob);
+  a.download = `心心打字乐园备份_${t.getFullYear()}${String(t.getMonth()+1).padStart(2,'0')}${String(t.getDate()).padStart(2,'0')}.json`;
+  a.click();
+  setTimeout(()=>URL.revokeObjectURL(a.href), 3000);
+  toast('已导出备份文件');
+}
+function importData(file){
+  const fr = new FileReader();
+  fr.onload = ()=>{
+    try{
+      const o = JSON.parse(fr.result);
+      if(!o || !Array.isArray(o.accounts)) throw new Error('bad');
+      if(!confirm('导入会覆盖这台电脑上现有的全部记录，继续吗？')) return;
+      db = o; saveDB();
+      applySkin((acc() && acc().skin) || 'magic');
+      refresh(); renderSkins();
+      toast('导入成功');
+    }catch(e){ toast('这个文件好像不对'); }
+  };
+  fr.readAsText(file);
+}
+
+/* ================= 事件绑定 ================= */
+function bind(){
+  $('#brandHome').onclick = ()=>{ if(db.current){ showView('home'); refresh(); } };
+  $('#btnAccount').onclick = ()=> openAccSheet(false);
+  $('#btnSkin').onclick = ()=>{ renderSkins(); $('#skinSheet').classList.remove('hidden'); };
+  $('#btnCloseAcc').onclick = ()=> $('#accSheet').classList.add('hidden');
+  $('#btnCloseSkin').onclick = ()=> $('#skinSheet').classList.add('hidden');
+  $('#btnAddAcc').onclick = addAccount;
+  $('#newName').addEventListener('keydown', e=>{ if(e.key === 'Enter') addAccount(); });
+  $('#btnExport').onclick = exportData;
+  $('#btnImport').onclick = ()=> $('#fileImport').click();
+  $('#btnDataFile').onclick = ()=>{ $('#accSheet').classList.add('hidden'); dfRender(); $('#dataSheet').classList.remove('hidden'); };
+  $('#btnCloseData').onclick = ()=>{ $('#dataSheet').classList.add('hidden'); openAccSheet(false); };
+  $('#btnDfOpen').onclick = dfPickOpen;
+  $('#btnDfNew').onclick = dfPickNew;
+  $('#btnDfGrant').onclick = dfGrant;
+  $('#fileImport').onchange = e=>{ if(e.target.files[0]) importData(e.target.files[0]); e.target.value = ''; };
+
+  $('#btnContinue').onclick = ()=>{
+    const d = accData();
+    const last = allLessons().find(l=>l.id === d.lastLesson);
+    const next = allLessons().find(l=>lessonStars(l.id) < 3);
+    const target = last || next || allLessons()[0];
+    if(target) openTyping(target);
+  };
+
+  $('#navRecords').onclick = ()=>{ showView('records'); renderRecords(); };
+  $('#navCustom').onclick = ()=>{ showView('custom'); renderCustomList(); };
+  $('#navPrint').onclick = ()=>{ printLessonId = null; showView('print'); renderPrint(); };
+  $('#btnBackHome').onclick = ()=>{ showView('home'); renderHome(); };
+  $('#btnBackHome2').onclick = ()=>{ showView('home'); renderHome(); };
+  $('#btnBackHome3').onclick = ()=>{ showView('home'); renderHome(); };
+
+  $('#btnNewCustom').onclick = ()=> openCustomSheet(null);
+  $('#btnCalib').onclick = ()=>{
+    pendingLines = parseText($('#customText').value);
+    if(!pendingLines.length){ toast('先粘一段文字进来'); return; }
+    renderCalib();
+  };
+  $('#btnSaveCustom').onclick = saveCustom;
+  $('#btnCancelCustom').onclick = ()=>{ $('#customSheet').classList.add('hidden'); pendingLines = null; };
+
+  $('#printLayout').onchange = renderPrint;
+  $('#printSize').onchange = renderPrint;
+  $('#btnDoPrint').onclick = ()=> window.print();
+
+  // 打字页按钮
+  $('#btnQuit').onclick = ()=>{
+    clearInterval(ty.timer);
+    $('#typing').classList.add('hidden');
+    document.body.classList.remove('typing-open');
+    showView('home'); renderHome();
+  };
+  $('#btnRestart').onclick = ()=>{
+    closeResult();
+    openTyping(ty.lesson);
+  };
+  $('#btnSpeak').onclick = ()=>{
+    if(speaking){ stopSpeak(); toast('停止朗读'); return; }
+    const hasHz = ty.lesson.lines.some(l => l.some(t => t.h));
+    const txt = hasHz
+      ? ty.lesson.lines.map(l=>l.map(t=>t.h || '').join('')).join('，')
+      : ty.lesson.lines.map(l=>l.map(t=>t.d).join(' ')).join('，');
+    speak(txt, hasHz ? 0.8 : 0.7);
+  };
+  $('#btnKbToggle').onclick = ()=>{
+    ty.kbOn = !ty.kbOn;
+    $('#kbWrap').classList.toggle('kb-hidden', !ty.kbOn);
+  };
+  $('#btnSound').onclick = ()=>{
+    soundOn = !soundOn;
+    $('#btnSound').textContent = soundOn ? '音效' : '静音';
+    toast(soundOn ? '音效打开' : '音效关掉');
+  };
+  $('#btnAgain').onclick = ()=>{ closeResult(); openTyping(ty.lesson); };
+  $('#btnBackList').onclick = ()=>{ closeResult(); $('#typing').classList.add('hidden'); document.body.classList.remove('typing-open'); showView('home'); renderHome(); };
+  $('#btnNext').onclick = ()=>{
+    closeResult();
+    const all = allLessons();
+    const i = all.findIndex(l=>l.id === ty.lesson.id);
+    const nx = all[i+1] || all[0];
+    openTyping(nx);
+  };
+
+  document.addEventListener('keydown', e=>{
+    if(e.key === 'Escape'){
+      if(!$('#accSheet').classList.contains('hidden')) return $('#accSheet').classList.add('hidden');
+      if(!$('#skinSheet').classList.contains('hidden')) return $('#skinSheet').classList.add('hidden');
+      if(!$('#customSheet').classList.contains('hidden')) return $('#customSheet').classList.add('hidden');
+      if(!$('#resultModal').classList.contains('hidden')){ closeResult(); $('#typing').classList.add('hidden'); document.body.classList.remove('typing-open'); showView('home'); renderHome(); return; }
+      if(!$('#typing').classList.contains('hidden')){ $('#btnQuit').click(); return; }
+      return;
+    }
+    if($('#typing').classList.contains('hidden')) return;
+    if(!$('#resultModal').classList.contains('hidden')) return;
+    if(e.ctrlKey || e.metaKey || e.altKey) return;
+    const tag = (e.target.tagName || '').toLowerCase();
+    if(tag === 'input' || tag === 'textarea') return;
+    if(e.key === ' ' || e.key === 'Enter') e.preventDefault();
+    if(e.key === 'Backspace'){ e.preventDefault(); undoChar(); return; }
+    if(e.key === 'Enter'){ handleChar('Enter'); return; }
+    if(e.key.length === 1){
+      handleChar(e.key.toLowerCase());
+    }
+  });
+
+  // 首次交互就把打字鸭按键音解码好，免得第一声还是合成音
+  document.addEventListener('pointerdown', loadSfx, {once:true});
+  document.addEventListener('keydown', loadSfx, {once:true});
+
+  // 点遮罩关闭弹层
+  ['accSheet','skinSheet','dataSheet'].forEach(id=>{
+    const el = $('#' + id);
+    el.addEventListener('click', ev=>{ if(ev.target === el) el.classList.add('hidden'); });
+  });
+}
+
+/* ================= 启动 ================= */
+function boot(){
+  loadDB();
+  if(!db.accounts.length){ db.current = null; }
+  if(!db.current || !db.accounts.some(a=>a.id === db.current)) db.current = db.accounts.length ? db.accounts[0].id : null;
+  applySkin((acc() && acc().skin) || 'magic');
+  bind();
+  renderSkins();
+  // 星星背景
+  const st = $('#stars');
+  let html = '';
+  for(let i=0;i<60;i++){
+    html += `<i style="left:${Math.random()*100}%;top:${Math.random()*100}%;animation-delay:${(Math.random()*3).toFixed(2)}s"></i>`;
+  }
+  st.innerHTML = html;
+  refresh();
+  showView('login');
+  if(!storageOK) toast('提示：这个浏览器不让存本地数据，请用 Chrome 打开');
+  dfInit();
+}
+
+let rzTimer = null;
+window.addEventListener('resize', ()=>{
+  if($('#typing').classList.contains('hidden')) return;
+  clearTimeout(rzTimer);
+  rzTimer = setTimeout(()=>{ fitKeyboard(); fitAll(); positionHands(); }, 120);
+});
+
+document.addEventListener('DOMContentLoaded', boot);

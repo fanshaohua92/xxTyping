@@ -1,0 +1,344 @@
+<div class="deco">
+  <div class="cloud c1"></div>
+  <div class="cloud c2"></div>
+  <div class="cloud c3"></div>
+  <div class="stars" id="stars"></div>
+  <div class="fw f1"><svg viewBox="0 0 100 100"><g stroke="currentColor" stroke-width="3" stroke-linecap="round" fill="none" style="color:#E8453C"><path d="M50 8v18M50 74v18M8 50h18M74 50h18M20 20l12 12M68 68l12 12M80 20L68 32M32 68L20 80"/></g><circle cx="50" cy="50" r="7" fill="#FFC53D"/></svg></div>
+  <div class="fw f2"><svg viewBox="0 0 100 100"><g stroke="currentColor" stroke-width="3" stroke-linecap="round" fill="none" style="color:#3FA9F5"><path d="M50 10v16M50 74v16M10 50h16M74 50h16M22 22l11 11M67 67l11 11M78 22L67 33M33 67L22 78"/></g><circle cx="50" cy="50" r="6" fill="#fff"/></svg></div>
+  <div class="fw f3"><svg viewBox="0 0 100 100"><g stroke="currentColor" stroke-width="3" stroke-linecap="round" fill="none" style="color:#FFC53D"><path d="M50 12v14M50 74v14M12 50h14M74 50h14M24 24l10 10M66 66l10 10M76 24L66 34M34 66L24 76"/></g><circle cx="50" cy="50" r="5" fill="#E8453C"/></svg></div>
+  <div class="castle">
+    <svg viewBox="0 0 800 260" aria-hidden="true">
+      <defs><linearGradient id="cg" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#FFFDFF"/><stop offset="1" stop-color="#CFE1FF"/>
+      </linearGradient></defs>
+      <g class="tower" stroke="#33201C" stroke-width="4" stroke-linejoin="round">
+        <rect x="60" y="120" width="46" height="140"/>
+        <rect x="150" y="90" width="54" height="170"/>
+        <rect x="300" y="130" width="44" height="130"/>
+        <rect x="352" y="60" width="96" height="200"/>
+        <rect x="456" y="130" width="44" height="130"/>
+        <rect x="596" y="90" width="54" height="170"/>
+        <rect x="694" y="120" width="46" height="140"/>
+      </g>
+      <g class="roof" stroke="#33201C" stroke-width="4" stroke-linejoin="round">
+        <path d="M52 120 L83 74 L114 120 Z"/>
+        <path d="M142 90 L177 36 L212 90 Z"/>
+        <path d="M292 130 L322 88 L352 130 Z"/>
+        <path d="M344 60 L400 -2 L456 60 Z"/>
+        <path d="M448 130 L478 88 L508 130 Z"/>
+        <path d="M588 90 L623 36 L658 90 Z"/>
+        <path d="M686 120 L717 74 L748 120 Z"/>
+      </g>
+      <g class="flag">
+        <rect x="398" y="-24" width="4" height="24"/>
+        <path d="M402 -24 L432 -16 L402 -8 Z"/>
+      </g>
+      <g fill="#33201C" opacity=".7">
+        <rect x="376" y="210" width="20" height="50" rx="10"/>
+        <rect x="404" y="210" width="20" height="50" rx="10"/>
+        <rect x="83" y="160" width="14" height="22" rx="7"/>
+        <rect x="83" y="196" width="14" height="22" rx="7"/>
+        <rect x="170" y="130" width="14" height="22" rx="7"/>
+        <rect x="170" y="166" width="14" height="22" rx="7"/>
+        <rect x="318" y="170" width="12" height="20" rx="6"/>
+        <rect x="472" y="170" width="12" height="20" rx="6"/>
+        <rect x="616" y="130" width="14" height="22" rx="7"/>
+        <rect x="616" y="166" width="14" height="22" rx="7"/>
+      </g>
+    </svg>
+  </div>
+</div>
+
+<header class="topbar">
+  <div class="topbar-in">
+    <div class="brand" id="brandHome">
+      <svg viewBox="0 0 120 120" aria-hidden="true">
+        <g stroke="#33201C" stroke-width="4" stroke-linejoin="round">
+          <circle cx="34" cy="30" r="17" fill="#FFD166"/>
+          <circle cx="86" cy="30" r="17" fill="#FFD166"/>
+          <circle cx="60" cy="64" r="42" fill="#FFD166"/>
+          <ellipse cx="60" cy="74" rx="26" ry="20" fill="#FFF3DA"/>
+          <path d="M26 44 Q60 22 94 44" fill="none" stroke="#33201C" stroke-width="5"/>
+          <circle cx="30" cy="42" r="7" fill="#E8453C" stroke="#33201C" stroke-width="3"/>
+        </g>
+        <g fill="#33201C">
+          <ellipse cx="46" cy="58" rx="5" ry="6"/><ellipse cx="74" cy="58" rx="5" ry="6"/>
+        </g>
+        <circle cx="47.5" cy="56" r="1.8" fill="#fff"/><circle cx="75.5" cy="56" r="1.8" fill="#fff"/>
+        <ellipse cx="60" cy="68" rx="7" ry="5" fill="#33201C"/>
+        <path d="M50 78 Q60 86 70 78" fill="none" stroke="#33201C" stroke-width="3.5" stroke-linecap="round"/>
+        <circle cx="34" cy="72" r="6" fill="#FFB3B3" opacity=".75"/>
+        <circle cx="86" cy="72" r="6" fill="#FFB3B3" opacity=".75"/>
+      </svg>
+      <div><b>心心的打字乐园</b><span>一年级拼音打字</span></div>
+    </div>
+    <div class="topright">
+      <button class="iconbtn" id="btnSkin" title="换皮肤">🎨</button>
+      <button class="account" id="btnAccount"><span class="ava" id="curAva">🐭</span><span id="curName">选择账号</span><span>▾</span></button>
+    </div>
+  </div>
+</header>
+
+<main class="wrap" id="app">
+  <!-- ===== 视图：选账号 ===== -->
+  <section id="view-login" class="view">
+    <div class="login">
+      <div class="login-card">
+        <div class="login-art">
+          <img src="__CASTLE__" alt="魔法城堡">
+          <div class="login-art-txt">
+            <b>心心的打字乐园</b>
+            <span>跟着城堡一起，把拼音敲出来</span>
+          </div>
+        </div>
+        <div class="login-main">
+          <h1>谁来打字呀？</h1>
+          <p class="sub">点一下自己的名字，就可以开始练习了</p>
+          <div class="acc-grid" id="accGrid"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== 视图：首页 ===== -->
+  <section id="view-home" class="view hidden">
+    <div class="hero">
+      <div class="mascot" data-mascot></div>
+      <div style="flex:1;min-width:240px">
+        <h2 id="hello">你好呀！</h2>
+        <p class="tip" id="heroTip">今天练一小节，键盘就记住你啦。</p>
+        <div class="mini" id="heroMini"></div>
+      </div>
+      <button class="btn" id="btnContinue">继续上次的课</button>
+    </div>
+    <div class="tabs" id="tabs"></div>
+    <div class="quicknav">
+      <span>点一门课就开始</span>
+      <button class="btn sm ghost" id="navRecords">学习记录</button>
+      <button class="btn sm ghost" id="navCustom">我的课程</button>
+      <button class="btn sm ghost" id="navPrint">打印课文</button>
+    </div>
+    <div class="lesson-grid" id="lessonGrid"></div>
+    <div id="customArea"></div>
+    <div class="tips">
+      <div class="tip"><b>🖐 手指放好</b><span>左手 asdf，右手 jkl;，两个大拇指管空格</span></div>
+      <div class="tip"><b>👀 眼睛看屏幕</b><span>不要低头找键，跟着亮起来的键走</span></div>
+      <div class="tip"><b>🙂 打错也没关系</b><span>打错的字母会变红，按 back 退回去重打就行</span></div>
+      <div class="tip"><b>⌨️ 输入法切英文</b><span>打字前换成英文输入法，不然会弹候选框挡住</span></div>
+    </div>
+  </section>
+
+  <!-- ===== 视图：记录 ===== -->
+  <section id="view-records" class="view hidden">
+    <div class="pagehead">
+      <h2>学习记录</h2>
+      <span class="chip" id="recWho">🐭</span>
+      <span class="spacer"></span>
+      <button class="btn ghost sm" id="btnBackHome">回首页</button>
+    </div>
+    <div class="kpis" id="kpiRow"></div>
+    <div class="section-title">最近 7 天练习量<small>每次练完自动记录</small></div>
+    <div class="card"><div class="chart" id="chart"></div></div>
+    <div class="section-title">最近的练习<small>最新的在最上面</small></div>
+    <div class="card" style="padding:6px 10px" id="recTableBox"></div>
+  </section>
+
+  <!-- ===== 视图：我的课程 ===== -->
+  <section id="view-custom" class="view hidden">
+    <div class="pagehead">
+      <h2>我的课程</h2>
+      <span class="spacer"></span>
+      <button class="btn ghost sm" id="btnBackHome2">回首页</button>
+      <button class="btn sm" id="btnNewCustom">+ 新建课程</button>
+    </div>
+    <div class="card" style="padding:16px;margin-bottom:18px">
+      <div style="font-size:14px;color:var(--ink2);line-height:1.7">
+        把课文、生字表、听写内容粘贴进来，会自动注上拼音，多音字可以在下面逐个改。
+        一行算一小段，太长的话练起来会累，建议每行不超过 10 个字。
+      </div>
+    </div>
+    <div class="custom-list" id="customList"></div>
+  </section>
+
+  <!-- ===== 视图：打印 ===== -->
+  <section id="view-print" class="view hidden">
+    <div class="pagehead no-print">
+      <h2>打印课文</h2>
+      <span class="spacer"></span>
+      <button class="btn ghost sm" id="btnBackHome3">回首页</button>
+      <button class="btn sm" id="btnDoPrint">🖨 打印</button>
+    </div>
+    <div class="print-tools no-print">
+      <select id="printLesson" style="max-width:320px"></select>
+      <select id="printLayout" style="max-width:190px">
+        <option value="tian">田字格版</option>
+        <option value="plain">纯拼音版</option>
+      </select>
+      <select id="printSize" style="max-width:150px">
+        <option value="font-s">小字</option>
+        <option value="font-m" selected>中字</option>
+        <option value="font-l">大字</option>
+      </select>
+    </div>
+    <div class="paper" id="paper"></div>
+  </section>
+</main>
+
+<!-- ===== 打字页 ===== -->
+<section class="typing hidden" id="typing">
+  <div class="ty-head">
+    <button class="iconbtn" id="btnQuit" title="返回">←</button>
+    <div class="ty-crumb">
+      <span id="crumbCat">指法基础</span><i>/</i>
+      <span id="crumbIdx">第 1 课</span><i>/</i>
+      <b id="crumbTitle">课文</b>
+    </div>
+    <div class="ty-flash" id="tyFlash"></div>
+    <div class="ty-tools">
+      <button class="tbtn" id="btnSpeak">朗读</button>
+      <button class="tbtn" id="btnRestart">重来</button>
+      <button class="tbtn" id="btnKbToggle">键盘</button>
+      <button class="tbtn" id="btnSound">音效</button>
+    </div>
+  </div>
+
+  <div class="ty-main">
+    <div class="ty-col">
+      <div class="textbox"><div class="lines" id="lines"></div></div>
+      <div class="ty-hint" id="tyHint"></div>
+      <div class="progress"><i id="progBar"></i></div>
+    </div>
+    <aside class="ty-rail">
+      <div class="rail-item"><span>速 度</span><b id="stSpeed">0</b><em>字/分</em></div>
+      <div class="rail-item"><span>准确率</span><b id="stAcc">100%</b></div>
+      <div class="rail-item"><span>用 时</span><b id="stTime">0"</b></div>
+      <div class="rail-item"><span>进 度</span><b id="stProg">0%</b></div>
+    </aside>
+  </div>
+
+  <div class="kb-wrap" id="kbWrap">
+    <div class="kb-stage">
+      <div class="kb" id="kb"></div>
+
+      <svg class="hand hand-l" viewBox="0 0 240 320" aria-hidden="true">
+        <path class="palm-fill" d="M62 178 L62 238 Q62 274 98 274 L147 274 Q183 274 183 238 L183 178 Z"/>
+        <path class="palm-line" d="M62 178 L62 238 Q62 274 98 274 L147 274 Q183 274 183 238 L183 178"/>
+        <rect class="fg f-th" x="168" y="180" width="33" height="76" rx="16.5" transform="rotate(-52 184 218)"/>
+        <rect class="fg f-lp" x="61" y="150" width="28" height="58" rx="14" transform="rotate(-7 75 179)"/>
+        <rect class="fg f-lr" x="93" y="116" width="28" height="90" rx="14"/>
+        <rect class="fg f-lm" x="124" y="100" width="28" height="106" rx="14"/>
+        <rect class="fg f-li" x="155" y="112" width="28" height="94" rx="14" transform="rotate(4 169 159)"/>
+      </svg>
+
+      <svg class="hand hand-r" viewBox="0 0 240 320" aria-hidden="true">
+        <path class="palm-fill" d="M57 178 L57 238 Q57 274 93 274 L142 274 Q178 274 178 238 L178 178 Z"/>
+        <path class="palm-line" d="M57 178 L57 238 Q57 274 93 274 L142 274 Q178 274 178 238 L178 178"/>
+        <rect class="fg f-th" x="39" y="180" width="33" height="76" rx="16.5" transform="rotate(52 56 218)"/>
+        <rect class="fg f-rp" x="151" y="150" width="28" height="58" rx="14" transform="rotate(7 165 179)"/>
+        <rect class="fg f-rr" x="119" y="116" width="28" height="90" rx="14"/>
+        <rect class="fg f-rm" x="88" y="100" width="28" height="106" rx="14"/>
+        <rect class="fg f-ri" x="57" y="112" width="28" height="94" rx="14" transform="rotate(-4 71 159)"/>
+      </svg>
+    </div>
+    <div class="hands"><span>左手</span><span>右手</span></div>
+    <div class="kb-tip">键盘收起来了，点右上角“键盘”再打开</div>
+  </div>
+</section>
+
+<!-- ===== 结算 ===== -->
+<div class="modal hidden" id="resultModal">
+  <div class="modal-box">
+    <div style="display:flex;justify-content:center"><div class="mascot" data-mascot style="width:110px;height:110px"></div></div>
+    <h2 id="resTitle">太棒啦！</h2>
+    <p class="sub" id="resSub"></p>
+    <div class="big-stars" id="resStars"></div>
+    <div class="res-grid">
+      <div><b id="resWpm">0</b><span>速度 字/分</span></div>
+      <div><b id="resAcc">0%</b><span>准确率</span></div>
+      <div><b id="resTime">0"</b><span>用时</span></div>
+    </div>
+    <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:6px">
+      <button class="btn ghost" id="btnAgain">再来一次</button>
+      <button class="btn" id="btnNext">下一课</button>
+      <button class="btn ghost" id="btnBackList">回课程列表</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== 账号弹层 ===== -->
+<div class="sheet hidden" id="accSheet">
+  <div class="sheet-box">
+    <h3>切换账号</h3>
+    <div class="acc-grid" id="sheetAccGrid" style="grid-template-columns:repeat(auto-fill,minmax(120px,1fr))"></div>
+    <div style="margin:18px 0 6px;font-size:14px;color:var(--ink2)">新建一个账号</div>
+    <div class="fieldrow">
+      <input type="text" id="newName" placeholder="名字，比如：小宝" maxlength="8">
+      <button class="btn sm" id="btnAddAcc">建好</button>
+    </div>
+    <div class="ava-pick" id="avaPick"></div>
+    <div style="display:flex;gap:8px;justify-content:space-between;margin-top:18px;flex-wrap:wrap">
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <button class="btn ghost sm" id="btnDataFile">数据文件</button>
+        <button class="btn ghost sm" id="btnExport">导出备份</button>
+        <button class="btn ghost sm" id="btnImport">导入备份</button>
+        <input type="file" id="fileImport" accept=".json" class="hidden">
+      </div>
+      <button class="btn ghost sm" id="btnCloseAcc">关闭</button>
+    </div>
+    <div style="font-size:12px;color:var(--ink2);margin-top:10px;line-height:1.6">
+      记录默认存在这台电脑的浏览器里；点“数据文件”可以把它存进项目 data 文件夹，每次练习自动写入。</div>
+  </div>
+</div>
+
+<!-- ===== 数据文件弹层 ===== -->
+<div class="sheet hidden" id="dataSheet">
+  <div class="sheet-box">
+    <h3>数据文件</h3>
+    <p class="df-lead">把心心的练习记录存成一个文件（建议放进项目的 <code>data</code> 文件夹）。连上以后，每次练完都会自动写进去，换浏览器、清缓存都不怕丢。</p>
+    <div class="df-card">
+      <div class="df-ic">📄</div>
+      <div class="df-info">
+        <b id="dfName">还没有连接数据文件</b>
+        <span id="dfStatus">现在记录只存在这台电脑的浏览器里</span>
+      </div>
+    </div>
+    <div class="df-actions">
+      <button class="btn ghost sm" id="btnDfOpen">选择数据文件…</button>
+      <button class="btn ghost sm" id="btnDfNew">新建数据文件…</button>
+      <button class="btn sm hidden" id="btnDfGrant">允许写入</button>
+    </div>
+    <div class="sheet-actions">
+      <button class="btn ghost" id="btnCloseData">关闭</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== 皮肤弹层 ===== -->
+<div class="sheet hidden" id="skinSheet">
+  <div class="sheet-box" style="text-align:center">
+    <h3>换一套皮肤</h3>
+    <p style="font-size:13px;color:var(--ink2);margin:0 0 14px">每个账号记住自己喜欢的</p>
+    <div class="skins" id="skinList"></div>
+    <div style="margin-top:18px"><button class="btn ghost sm" id="btnCloseSkin">好了</button></div>
+  </div>
+</div>
+
+<!-- ===== 自定义课程编辑 ===== -->
+<div class="sheet hidden" id="customSheet">
+  <div class="sheet-box" style="width:min(720px,100%)">
+    <h3 id="customTitle">新建课程</h3>
+    <div class="fieldrow"><input type="text" id="customName" placeholder="课程名字，比如：语文第三课" maxlength="20"></div>
+    <textarea id="customText" rows="5" placeholder="把课文粘贴到这里，一行一段&#10;例：小小的船儿两头尖"></textarea>
+    <div style="display:flex;gap:10px;align-items:center;margin-top:10px">
+      <button class="btn sm ghost" id="btnCalib">自动注音</button>
+      <span style="font-size:13px;color:var(--ink2)" id="calibHint">粘贴后点一下，拼音会自动出来，可以逐个修改</span>
+    </div>
+    <div class="calib" id="calibBox"></div>
+    <div class="sheet-actions">
+      <button class="btn ghost" id="btnCancelCustom">取消</button>
+      <button class="btn" id="btnSaveCustom">保存课程</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
