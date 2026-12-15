@@ -345,8 +345,16 @@ textarea{resize:vertical;line-height:1.7}
   font-size:calc(var(--py) * .9);color:#B9BFC8;opacity:0;transition:opacity .15s;
 }
 .sp.cur{opacity:1;background:#DCE9FB;box-shadow:0 0 0 4px #DCE9FB}
+.sp.cur::before{content:"␣";color:#1B5FAF;font-weight:700}
 .sp.done{opacity:0}
-.punct{align-self:flex-end;font-size:calc(var(--hz) * .6);color:#8A8A8A;padding:0 2px .18em}
+.punct{
+  align-self:flex-end;font-size:calc(var(--hz) * .6);color:#8A8A8A;padding:0 4px .18em;
+  border-radius:8px;transition:background .12s,color .12s;
+}
+.punct.cur{color:#1B5FAF;background:#DCE9FB;box-shadow:inset 0 0 0 2px #6F9BD6;animation:breathe 1.7s ease-in-out infinite}
+.punct.done{color:#1B6FD1}
+.punct.err{color:#D8312E}
+.punct.shake{animation:shake .28s}
 .tk-enter{
   align-self:center;margin-left:8px;font-size:calc(var(--hz) * .56);line-height:1;
   color:#B9BFC8;border-radius:8px;padding:3px 7px;
@@ -415,8 +423,6 @@ textarea{resize:vertical;line-height:1.7}
 .key.alpha{font-size:20px;font-weight:600;letter-spacing:.6px;color:#1F2C4A}
 .key .k2{display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.1;gap:2px}
 .key .k2 span{display:block;font-size:13.5px;font-weight:600;color:#22304D}
-.r-num .key{height:46px}
-.r-bot .key{height:38px;font-size:15px;border-radius:8px}
 .key.dim{opacity:.42}
 .key.home::after{content:"";position:absolute;bottom:9px;width:12px;height:2px;border-radius:2px;background:currentColor;opacity:.32}
 .key.cur{
@@ -434,6 +440,7 @@ textarea{resize:vertical;line-height:1.7}
 }
 .key.wrong .k2 span{color:#fff}
 .key.alpha.wrong{padding-right:14px}
+.key[data-key="space"].wrong::before{right:calc(50% - 40px)}
 @keyframes keyShake{0%,100%{transform:translateX(0)}30%{transform:translateX(-3px)}70%{transform:translateX(3px)}}
 .kb-wrap.kb-hidden .kb-stage{visibility:hidden}
 .kb-tip{display:none;position:absolute;inset:0;align-items:center;justify-content:center;
@@ -598,7 +605,6 @@ table.rec td b{font-size:16px}
   .tok .py{font-size:20px}
   .key{height:34px;border-radius:8px}
   .key.alpha{font-size:15px}
-  .r-num .key{height:28px}
   .kb{padding:9px;border-radius:18px}
   .kb-row{gap:4px;margin-bottom:4px}
   .hero{gap:14px}
@@ -662,8 +668,6 @@ body:not([data-view="login"]) .castle{display:none}
   .key{height:38px;border-radius:8px}
   .key.alpha{font-size:18px}
   .key .k2 span{font-size:12.5px}
-  .r-num .key{height:40px}
-  .r-bot .key{height:31px;font-size:13.5px}
   .kb{padding:12px}
   .hand{width:76px;height:100px}
 }
@@ -671,8 +675,6 @@ body:not([data-view="login"]) .castle{display:none}
   .key{height:34px;border-radius:7px}
   .key.alpha{font-size:17px}
   .key .k2 span{font-size:12px}
-  .r-num .key{height:36px}
-  .r-bot .key{height:28px;font-size:12.5px}
   .kb{padding:10px;border-radius:16px}
   .kb-row{gap:4px;margin-bottom:4px}
 }
@@ -685,3 +687,6 @@ body:not([data-view="login"]) .castle{display:none}
 [data-skin="night"] .tok.typed.hasErr .hz{color:#FF8F8F}
 [data-skin="night"] .tok .py{color:#7C84AE}
 [data-skin="night"] .punct{color:#7C84AE}
+[data-skin="night"] .punct.cur{color:#DCEBFF;background:#2F5C9E;box-shadow:inset 0 0 0 2px #6FA8F5}
+[data-skin="night"] .punct.done{color:#7FB2FF}
+[data-skin="night"] .punct.err{color:#FF8F8F}

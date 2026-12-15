@@ -494,8 +494,13 @@ function lessonStars(id){
   const recs = accData().records.filter(r => r.lessonId === id);
   return recs.reduce((m,r)=>Math.max(m, r.stars||0), 0);
 }
+/* 正文（语文课文第一行是《标题》，取卡片大字/拼音时跳过它） */
+function lessonBody(lesson){
+  const ls = lesson.lines || [];
+  return (ls.length > 1 && ls[0][0] && ls[0][0].ns) ? ls.slice(1) : ls;
+}
 function firstPinyin(lesson){
-  for(const line of lesson.lines){
+  for(const line of lessonBody(lesson)){
     for(const t of line){
       if(t.p){ return t.d; }
     }
@@ -503,12 +508,13 @@ function firstPinyin(lesson){
   return '';
 }
 function firstHanzi(lesson){
-  for(const line of lesson.lines){
+  const body = lessonBody(lesson);
+  for(const line of body){
     for(const t of line){
-      if(t.h) return t.h;
+      if(t.p && t.h) return t.h;   // 只要能打的字，标点不算
     }
   }
-  return (lesson.lines[0] && lesson.lines[0][0] && lesson.lines[0][0].d) || '';
+  return (body[0] && body[0][0] && body[0][0].d) || '';
 }
 
 function renderHome(){
@@ -873,6 +879,34 @@ const FINGER_NAME = {
   ri:'右手食指', rm:'右手中指', rr:'右手无名指', rp:'右手小指', th:'大拇指'
 };
 const keyEls = {};
+/* 中文标点 → 键盘上要按的键（Mac 中文输入法；! ? : < > 要按住 shift） */
+const PUNCT_KEY = {
+  '，': { id:',',  shift:false },
+  '。': { id:'.',  shift:false },
+  '、': { id:'\\', shift:false },
+  '；': { id:';',  shift:false },
+  '：': { id:';',  shift:true  },
+  '？': { id:'/',  shift:true  },
+  '！': { id:'1',  shift:true  },
+  '《': { id:',',  shift:true  },
+  '》': { id:'.',  shift:true  }
+};
+/* 敲出来的字符 → 中文标点（英文键位照中文输入法的习惯对应） */
+const ASCII_TO_CN = { ',':'，', '.':'。', ';':'；', ':':'：', '?':'？', '!':'！', '<':'《', '>':'》', '\\':'、' };
+/* 上档字符 → 那颗键本身的名字（用来把按错的键标红） */
+const KEY_BASE = {
+  '!':'1','@':'2','#':'3','$':'4','%':'5','^':'6','&':'7','*':'8','(':'9',')':'0',
+  '_':'-','+':'=','{':'[','}':']','|':'\\',':':';','"':"'",'<':',','>':'.','?':'/'
+};
+/* 修饰键/功能键的 key 名 → 键盘上对应的那颗键（左右分开） */
+const MOD_KEY_ID = {
+  Shift: e=>e.code === 'ShiftRight' ? 'shift-r' : 'shift-l',
+  Control: e=>e.code === 'ControlRight' ? 'ctrl-r' : 'ctrl-l',
+  Alt: e=>e.code === 'AltRight' ? 'opt-r' : 'opt-l',
+  Meta: e=>e.code === 'MetaRight' ? 'cmd-r' : 'cmd-l',
+  CapsLock: 'caps',
+  Tab: 'tab'
+};
 
 function buildKeyboard(){
   const kb = $('#kb');
@@ -886,7 +920,7 @@ function buildKeyboard(){
       k.className = 'key' + (finger ? ' f-' + finger : '') + (id.length === 1 && /[a-z]/.test(id) ? ' alpha' : '');
       k.style.flexGrow = grow || 1;
       if(['f','j'].includes(id)) k.classList.add('home');
-      if(id === 'enter' || id === 'space' || id === 'back' || /^[a-z]$/.test(id)){ k.dataset.key = id; keyEls[id] = k; }
+      k.dataset.key = id; keyEls[id] = k;
       const parts = String(label).split('\n');
       if(parts.length === 2){
         const box = document.createElement('span');
@@ -950,19 +984,25 @@ function buildText(lesson){
     tl.className = 'tline';
 
     let firstTypedInLine = true;
+    let afterPunct = false;
     line.forEach(t=>{
       if(t.p === null){
+        // 标点也要自己打（，。？！《》：）
         const s = document.createElement('span');
         s.className = 'punct'; s.textContent = t.h;
         tl.appendChild(s);
+        ty.steps.push({ el:s, ch:t.h, kind:'punct', tok:null, page:li });
+        afterPunct = true;
         return;
       }
-      if(!firstTypedInLine){
+      if(!firstTypedInLine && !afterPunct){
+        // 只留视觉间距：字与字之间不用按空格
         const sp = document.createElement('span');
         sp.className = 'sp';
         tl.appendChild(sp);
       }
       firstTypedInLine = false;
+      afterPunct = false;
 
       const tok = document.createElement('div');
       tok.className = 'tok' + (t.h ? '' : ' drill');
@@ -1138,17 +1178,31 @@ function positionHands(){
 
 function keyNameOf(step){
   if(!step) return null;
-  if(step.kind === 'space') return ' ';
+  if(step.kind === 'space') return 'space';
   if(step.kind === 'enter') return 'enter';
+  if(step.kind === 'punct') return (PUNCT_KEY[step.ch] || {}).id || null;
   return step.ch;
+}
+
+/* 需要 shift 的标点，用哪只手的小指按 shift：跟主键反手 */
+function shiftIdFor(baseId){
+  const k = keyEls[baseId];
+  const fc = k ? (Array.from(k.classList).find(c=>c.startsWith('f-')) || '') : '';
+  const f = fc.slice(2);
+  if(f && f[0] === 'r') return 'shift-l';
+  if(f && f[0] === 'l') return 'shift-r';
+  return 'shift-l';
 }
 
 function highlightFinger(f){
   $$('.hand .fg').forEach(el=>el.classList.remove('on'));
   if(!f) return;
-  if(f === 'th'){ $$('.hand .fg.f-th').forEach(el=>el.classList.add('on')); return; }
-  const el = document.querySelector('.hand .fg.f-' + f);
-  if(el) el.classList.add('on');
+  (Array.isArray(f) ? f : [f]).forEach(x=>{
+    if(!x) return;
+    if(x === 'th'){ $$('.hand .fg.f-th').forEach(el=>el.classList.add('on')); return; }
+    const el = document.querySelector('.hand .fg.f-' + x);
+    if(el) el.classList.add('on');
+  });
 }
 
 function clearWrongKey(){
@@ -1168,6 +1222,23 @@ function updateKeyboard(){
   }
   // 提示文字
   const hint = $('#tyHint');
+  if(s.kind === 'punct'){
+    const info = PUNCT_KEY[s.ch] || {};
+    const bk = keyEls[info.id];
+    const bfc = bk ? (Array.from(bk.classList).find(c=>c.startsWith('f-')) || '') : '';
+    const bfn = bfc ? FINGER_NAME[bfc.slice(2)] : '';
+    if(info.shift){
+      const shId = shiftIdFor(info.id);
+      const sk = keyEls[shId];
+      if(sk){ sk.classList.remove('wrong'); sk.classList.add('cur'); }
+      highlightFinger([bfc ? bfc.slice(2) : '', shId === 'shift-l' ? 'lp' : 'rp']);
+      hint.innerHTML = `<span>用${shId === 'shift-l' ? '左' : '右'}手小指按住 <b class="kbd">shift</b>，再用${bfn || '手指'}按 <b class="kbd">${esc(s.ch)}</b></span>`;
+    } else {
+      highlightFinger(bfc ? bfc.slice(2) : '');
+      hint.innerHTML = `<span>用${bfn || '手指'}按 <b class="kbd">${esc(s.ch)}</b></span>`;
+    }
+    return;
+  }
   if(s.kind === 'enter'){
     highlightFinger('rp');
     hint.innerHTML = '<span>这一行打完啦，按 <b class="kbd">enter</b> 换下一行</span>';
@@ -1175,7 +1246,7 @@ function updateKeyboard(){
   }
   if(s.kind === 'space'){
     highlightFinger('th');
-    hint.innerHTML = '<span>这个词打完啦，按 <b class="kbd">空格</b> 到下一个</span>';
+    hint.innerHTML = '<span>打完这个词啦，用大拇指按 <b class="kbd">空格</b> 到下一个</span>';
   } else {
     const finger = keyEls[s.ch] ? (Array.from(keyEls[s.ch].classList).find(c=>c.startsWith('f-'))||'') : '';
     const fn = finger ? FINGER_NAME[finger.slice(2)] : '';
@@ -1200,7 +1271,7 @@ function calcAcc(){
   return total ? Math.round(ty.idx / total * 100) : 100;
 }
 
-function handleChar(ch){
+function handleChar(ch, keyId){
   if(ty.done) return;
   const s = curStep();
   if(!s) return;
@@ -1220,7 +1291,8 @@ function handleChar(ch){
     sndErr();
     if(!undoHinted){ undoHinted = true; toast('打错了没关系，按 back 可以退回去重打'); }
     // 按到的那颗键闪红
-    const k = keyEls[ch] || keyEls[ch === 'Enter' ? 'enter' : ch];
+    const kId = keyId || (ch === ' ' ? 'space' : ch === 'Enter' ? 'enter' : ch);
+    const k = keyEls[kId] || null;
     if(k){ k.classList.remove('wrong'); void k.offsetWidth; k.classList.add('wrong'); }
     if(s.kind === 'letter'){
       // 打错也往前走：当前字母标红，这个字也标红，直接进入下一个字母
@@ -1233,11 +1305,51 @@ function handleChar(ch){
       if(ty.idx >= ty.steps.length){ finish(); return; }
       markCurrent(); updateKeyboard(); tick();
     } else {
-      const t = s.tok;
+      const t = s.tok || (s.kind === 'punct' ? s.el : null);
       if(t){ t.classList.remove('shake'); void t.offsetWidth; t.classList.add('shake'); }
       $('#stAcc').textContent = calcAcc() + '%';
     }
   }
+}
+
+/* 按下的键 → 实际"打出来"的字符：字母小写，英文标点键按中文输入法习惯变成中文标点 */
+function normKey(k){
+  if(k.length !== 1) return k;
+  if(/[A-Z]/.test(k)) return k.toLowerCase();
+  return ASCII_TO_CN[k] || k.toLowerCase();
+}
+function baseKeyId(k){
+  if(k === ' ') return 'space';
+  if(k === 'Enter') return 'enter';
+  const lk = /[A-Z]/.test(k) ? k.toLowerCase() : k;
+  return KEY_BASE[lk] || lk;
+}
+
+/* 单独按 shift：按下去有反馈就行，不算错（标点要靠它配合） */
+function pressTap(id){
+  if(ty.done) return;
+  const k = keyEls[id];
+  if(!k) return;
+  k.classList.remove('press'); void k.offsetWidth; k.classList.add('press');
+  clearTimeout(k._pt);
+  k._pt = setTimeout(()=>k.classList.remove('press'), 140);
+  sndOK();
+}
+
+/* 修饰键 / 用不到的按键也一样：按下去红键 ✕、抖一下、错误音 */
+function pressOtherKey(id){
+  if(ty.done) return;
+  const s = curStep();
+  if(!s) return;
+  clearWrongKey();
+  if(!ty.startAt) ty.startAt = Date.now();
+  ty.errors++;
+  sndErr();
+  const k = keyEls[id];
+  if(k){ k.classList.remove('wrong'); void k.offsetWidth; k.classList.add('wrong'); }
+  const t = s.tok;
+  if(t){ t.classList.remove('shake'); void t.offsetWidth; t.classList.add('shake'); }
+  $('#stAcc').textContent = calcAcc() + '%';
 }
 
 /* 退格：把上一个字退回来重打（打错的也能退） */
@@ -1496,6 +1608,7 @@ function bind(){
   };
 
   document.addEventListener('keydown', e=>{
+    if(e.repeat) return;
     if(e.key === 'Escape'){
       if(!$('#accSheet').classList.contains('hidden')) return $('#accSheet').classList.add('hidden');
       if(!$('#skinSheet').classList.contains('hidden')) return $('#skinSheet').classList.add('hidden');
@@ -1506,15 +1619,25 @@ function bind(){
     }
     if($('#typing').classList.contains('hidden')) return;
     if(!$('#resultModal').classList.contains('hidden')) return;
-    if(e.ctrlKey || e.metaKey || e.altKey) return;
+    if(MOD_KEY_ID[e.key]) { if(e.key === 'Tab') e.preventDefault(); }
+    else if(e.ctrlKey || e.metaKey || e.altKey) return;
     const tag = (e.target.tagName || '').toLowerCase();
     if(tag === 'input' || tag === 'textarea') return;
-    if(e.key === ' ' || e.key === 'Enter') e.preventDefault();
+    if(e.key === ' ' || e.key === 'Enter' || e.key === 'Tab') e.preventDefault();
     if(e.key === 'Backspace'){ e.preventDefault(); undoChar(); return; }
-    if(e.key === 'Enter'){ handleChar('Enter'); return; }
-    if(e.key.length === 1){
-      handleChar(e.key.toLowerCase());
+    if(e.key === 'Enter'){ handleChar('Enter', 'enter'); return; }
+    if(e.key === ' '){ handleChar(' ', 'space'); return; }
+    if(e.key === 'Shift'){
+      pressTap(e.code === 'ShiftRight' ? 'shift-r' : 'shift-l');
+      return;
     }
+    const mid = MOD_KEY_ID[e.key];
+    if(mid){ pressOtherKey(typeof mid === 'function' ? mid(e) : mid); return; }
+    if(e.key.length === 1){
+      handleChar(normKey(e.key), baseKeyId(e.key));
+      return;
+    }
+    // 方向键等其它键：忽略（不当作错误）
   });
 
   // 首次交互就把打字鸭按键音解码好，免得第一声还是合成音

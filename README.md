@@ -29,6 +29,12 @@ data/                  个人练习数据（不进 git，见 .gitignore）
 - **选择数据文件…** 可以载入已有的 json；**导出备份 / 导入备份** 仍可用于手动备份。
 - `data/*.json` 已在 `.gitignore` 中排除，避免个人记录被推到 GitHub。若想用 git 同步数据，删掉 `.gitignore` 里那行即可。
 
+## Dock 快捷方式
+
+Dock 上的「心心的打字乐园」图标调用的是 `~/Applications/心心的打字乐园.app`（不在本仓库里，图标是单独生成的小兔子）。
+它用 Chrome 的独立窗口（无地址栏）打开本目录下的 `心心的打字乐园.html`。如果移动了 HTML 的位置，改一下
+`~/Applications/心心的打字乐园.app/Contents/MacOS/launcher` 里的路径（或删掉 Dock 图标后按下面步骤重建）。
+
 ## 修改后重新打包
 
 ```bash
