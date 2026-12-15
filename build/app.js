@@ -907,6 +907,7 @@ function buildKeyboard(){
 function openTyping(lesson){
   if(!lesson || !lesson.lines || !lesson.lines.length){ toast('这课还没有内容'); return; }
   stopSpeak();
+  clearWrongKey();
   ty.lesson = lesson;
   ty.idx = 0; ty.errors = 0; ty.startAt = 0; ty.done = false;
   const catName = (CATS.find(c=>c.id===lesson.cat)||{}).name || '';
@@ -1150,12 +1151,16 @@ function highlightFinger(f){
   if(el) el.classList.add('on');
 }
 
+function clearWrongKey(){
+  $$('.key.wrong').forEach(k=>k.classList.remove('wrong'));
+}
+
 function updateKeyboard(){
   Object.values(keyEls).forEach(k=>k.classList.remove('cur','next'));
   const s = curStep();
   if(!s) return;
   const k = keyEls[keyNameOf(s)];
-  if(k) k.classList.add('cur');
+  if(k){ k.classList.remove('wrong'); k.classList.add('cur'); }
   const n = ty.steps[ty.idx + 1];
   if(n){
     const nk = keyEls[keyNameOf(n)];
@@ -1199,6 +1204,7 @@ function handleChar(ch){
   if(ty.done) return;
   const s = curStep();
   if(!s) return;
+  clearWrongKey();   // 上一颗红键，等下一次按键才消失
   if(!ty.startAt) ty.startAt = Date.now();
   if(ch === s.ch){
     s.el.classList.remove('cur');
@@ -1215,7 +1221,7 @@ function handleChar(ch){
     if(!undoHinted){ undoHinted = true; toast('打错了没关系，按 back 可以退回去重打'); }
     // 按到的那颗键闪红
     const k = keyEls[ch] || keyEls[ch === 'Enter' ? 'enter' : ch];
-    if(k){ k.classList.add('wrong'); setTimeout(()=>k.classList.remove('wrong'), 420); }
+    if(k){ k.classList.remove('wrong'); void k.offsetWidth; k.classList.add('wrong'); }
     if(s.kind === 'letter'){
       // 打错也往前走：当前字母标红，这个字也标红，直接进入下一个字母
       s.el.classList.remove('cur');
@@ -1236,6 +1242,7 @@ function handleChar(ch){
 
 /* 退格：把上一个字退回来重打（打错的也能退） */
 function undoChar(){
+  clearWrongKey();
   if(ty.done || ty.idx <= 0) return;
   ty.idx--;
   const s = ty.steps[ty.idx];
