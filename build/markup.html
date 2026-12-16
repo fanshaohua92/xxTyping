@@ -1,17 +1,93 @@
-<div class="deco">
-  <div class="cloud c1"></div>
-  <div class="cloud c2"></div>
-  <div class="cloud c3"></div>
-  <div class="stars" id="stars"></div>
-  <div class="fw f1"><svg viewBox="0 0 100 100"><g stroke="currentColor" stroke-width="3" stroke-linecap="round" fill="none" style="color:#E8453C"><path d="M50 8v18M50 74v18M8 50h18M74 50h18M20 20l12 12M68 68l12 12M80 20L68 32M32 68L20 80"/></g><circle cx="50" cy="50" r="7" fill="#FFC53D"/></svg></div>
-  <div class="fw f2"><svg viewBox="0 0 100 100"><g stroke="currentColor" stroke-width="3" stroke-linecap="round" fill="none" style="color:#3FA9F5"><path d="M50 10v16M50 74v16M10 50h16M74 50h16M22 22l11 11M67 67l11 11M78 22L67 33M33 67L22 78"/></g><circle cx="50" cy="50" r="6" fill="#fff"/></svg></div>
-  <div class="fw f3"><svg viewBox="0 0 100 100"><g stroke="currentColor" stroke-width="3" stroke-linecap="round" fill="none" style="color:#FFC53D"><path d="M50 12v14M50 74v14M12 50h14M74 50h14M24 24l10 10M66 66l10 10M76 24L66 34M34 66L24 76"/></g><circle cx="50" cy="50" r="5" fill="#E8453C"/></svg></div>
-  <div class="castle">
-    <svg viewBox="0 0 800 260" aria-hidden="true">
-      <defs><linearGradient id="cg" x1="0" y1="0" x2="0" y2="1">
-        <stop offset="0" stop-color="#FFFDFF"/><stop offset="1" stop-color="#CFE1FF"/>
-      </linearGradient></defs>
-      <g class="tower" stroke="#33201C" stroke-width="4" stroke-linejoin="round">
+<div class="sprite" aria-hidden="true">
+  <svg width="0" height="0" style="position:absolute">
+    <defs>
+      <!-- 主题徽章 -->
+      <symbol id="em-magic" viewBox="0 0 200 200">
+        <g fill="var(--scene2)" stroke="var(--line)" stroke-width="3.5" stroke-linejoin="round">
+          <rect x="28" y="98" width="26" height="78" rx="3"/>
+          <rect x="146" y="98" width="26" height="78" rx="3"/>
+          <rect x="68" y="72" width="64" height="104" rx="4"/>
+          <rect x="86" y="42" width="28" height="44" rx="3"/>
+        </g>
+        <g fill="var(--scene1)" stroke="var(--line)" stroke-width="3.5" stroke-linejoin="round">
+          <path d="M22 98 L41 56 L60 98Z"/>
+          <path d="M140 98 L159 56 L178 98Z"/>
+          <path d="M62 72 L100 20 L138 72Z"/>
+          <path d="M80 42 L100 16 L120 42Z"/>
+        </g>
+        <g fill="var(--line)" opacity=".5"><rect x="94" y="132" width="12" height="44" rx="6"/></g>
+        <circle cx="100" cy="16" r="4" fill="var(--scene2)"/>
+      </symbol>
+      <symbol id="em-frost" viewBox="0 0 200 200">
+        <g stroke="var(--scene1)" stroke-width="8" stroke-linecap="round" fill="none">
+          <path d="M100 18V182M30 59L170 141M170 59L30 141"/>
+          <path d="M100 48L82 30M100 48l18-18M100 152l-18 18M100 152l18 18M46 74l-8-24M46 74l-24 8M154 126l8 24M154 126l24-8M46 126l-8 24M46 126l-24-8M154 74l8-24M154 74l24 8"/>
+        </g>
+        <circle cx="100" cy="100" r="15" fill="var(--scene2)"/>
+      </symbol>
+      <symbol id="em-ocean" viewBox="0 0 200 200">
+        <path d="M34 106c32-42 86-42 118 0-32 42-86 42-118 0Z" fill="var(--scene2)" stroke="var(--line)" stroke-width="4" stroke-linejoin="round"/>
+        <path d="M152 106l30-24v48Z" fill="var(--scene1)" stroke="var(--line)" stroke-width="4" stroke-linejoin="round"/>
+        <circle cx="68" cy="96" r="6" fill="var(--line)"/>
+        <g fill="none" stroke="var(--scene1)" stroke-width="7" stroke-linecap="round">
+          <path d="M22 156q20-14 40 0t40 0 40 0 36 0"/>
+          <path d="M34 178q20-14 40 0t40 0 40 0 26 0"/>
+        </g>
+        <circle cx="150" cy="54" r="8" fill="var(--scene1)" opacity=".7"/>
+        <circle cx="170" cy="74" r="5" fill="var(--scene1)" opacity=".5"/>
+      </symbol>
+      <symbol id="em-jungle" viewBox="0 0 200 200">
+        <path d="M100 172C38 150 28 78 100 20c72 58 62 130 0 152Z" fill="var(--scene2)" stroke="var(--line)" stroke-width="4" stroke-linejoin="round"/>
+        <path d="M100 166V42" stroke="var(--line)" stroke-width="5" stroke-linecap="round"/>
+        <g stroke="var(--line)" stroke-width="4" stroke-linecap="round">
+          <path d="M100 122L63 96M100 122l37-26M100 92L70 70M100 92l30-22"/>
+        </g>
+        <circle cx="100" cy="20" r="8" fill="var(--scene1)"/>
+      </symbol>
+      <symbol id="em-star" viewBox="0 0 200 200">
+        <circle cx="90" cy="118" r="52" fill="var(--scene1)"/>
+        <ellipse cx="90" cy="118" rx="84" ry="20" fill="none" stroke="var(--scene2)" stroke-width="8" transform="rotate(-18 90 118)"/>
+        <path d="M154 32l9 20 20 9-20 9-9 20-9-20-20-9 20-9Z" fill="var(--scene2)"/>
+        <circle cx="72" cy="110" r="9" fill="var(--line)" opacity=".22"/>
+        <circle cx="104" cy="134" r="13" fill="var(--line)" opacity=".16"/>
+        <circle cx="40" cy="48" r="4" fill="var(--scene2)"/>
+      </symbol>
+      <symbol id="em-toy" viewBox="0 0 200 200">
+        <g stroke="var(--line)" stroke-width="4" stroke-linejoin="round">
+          <rect x="36" y="108" width="54" height="54" rx="9" fill="var(--scene2)"/>
+          <rect x="96" y="108" width="54" height="54" rx="9" fill="var(--scene1)"/>
+          <rect x="66" y="56" width="54" height="54" rx="9" fill="var(--scene2)"/>
+        </g>
+        <g fill="#fff" opacity=".85"><circle cx="63" cy="135" r="6"/><circle cx="123" cy="135" r="6"/><circle cx="93" cy="83" r="6"/></g>
+        <circle cx="158" cy="50" r="26" fill="var(--scene1)"/>
+        <path d="M158 76v42" stroke="var(--line)" stroke-width="3"/>
+        <path d="M158 118l-10 18h20Z" fill="var(--scene2)"/>
+      </symbol>
+
+      <!-- 小装饰 -->
+      <symbol id="flake-s" viewBox="0 0 24 24"><g stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none"><path d="M12 2v20M3.5 7l17 10M20.5 7l-17 10"/></g></symbol>
+      <symbol id="spark-s" viewBox="0 0 24 24"><path d="M12 1l2.6 8.4L23 12l-8.4 2.6L12 23l-2.6-8.4L1 12l8.4-2.6Z" fill="currentColor"/></symbol>
+      <symbol id="fish-s" viewBox="0 0 40 24"><path d="M4 12c6-8 18-8 24 0-6 8-18 8-24 0Z" fill="currentColor"/><path d="M28 12l9-7v14Z" fill="currentColor"/><circle cx="11" cy="10" r="1.7" fill="#fff"/></symbol>
+      <symbol id="leaf-s" viewBox="0 0 24 24"><path d="M12 21C4 17 3 8 12 2c9 6 8 15 0 19Z" fill="currentColor"/><path d="M12 20V5" stroke="rgba(0,0,0,.22)" stroke-width="1.3"/></symbol>
+      <symbol id="rocket-s" viewBox="0 0 60 96"><path d="M30 4c12 12 16 30 10 48l-10 16-10-16C14 34 18 16 30 4Z" fill="var(--scene2)" stroke="var(--line)" stroke-width="3" stroke-linejoin="round"/><circle cx="30" cy="30" r="7" fill="var(--panel)" stroke="var(--line)" stroke-width="3"/><path d="M20 52l-10 14 12-3M40 52l10 14-12-3" fill="var(--scene1)" stroke="var(--line)" stroke-width="3" stroke-linejoin="round"/><path d="M30 68c5 8 5 16 0 24-5-8-5-16 0-24Z" fill="#FFD166"/></symbol>
+
+      <!-- 小图标 -->
+      <symbol id="i-palette" viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 0 18c1.6 0 2-1 1.3-2-.8-1.2 0-2.5 1.7-2.5H17a4 4 0 0 0 4-4c0-5-4-9.5-9-9.5Z" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="8" cy="10" r="1.3" fill="currentColor"/><circle cx="12" cy="7.5" r="1.3" fill="currentColor"/><circle cx="16" cy="10" r="1.3" fill="currentColor"/></symbol>
+      <symbol id="i-hand" viewBox="0 0 24 24"><path d="M9 11V5a1.6 1.6 0 0 1 3.2 0v5M12.2 10V4a1.6 1.6 0 0 1 3.2 0v6M15.4 10V6a1.6 1.6 0 0 1 3.2 0v7c0 4-2.6 7-7 7s-7-2.6-7-6v-3a1.6 1.6 0 0 1 3.2 0v2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+      <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2 12s3.6-6 10-6 10 6 10 6-3.6 6-10 6S2 12 2 12Z" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="12" cy="12" r="3" fill="currentColor"/></symbol>
+      <symbol id="i-smile" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="9" cy="10" r="1.2" fill="currentColor"/><circle cx="15" cy="10" r="1.2" fill="currentColor"/><path d="M8.5 14.5c1 1.4 2.2 2 3.5 2s2.5-.6 3.5-2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+      <symbol id="i-keyboard" viewBox="0 0 24 24"><rect x="2.5" y="6" width="19" height="12" rx="2.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M6 10h.01M9.5 10h.01M13 10h.01M16.5 10h.01M6 13.5h.01M9.5 13.5h.01M13 13.5h.01M16.5 13.5h.01M8 16h8" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+      <symbol id="i-flame" viewBox="0 0 24 24"><path d="M12 2c3 4 6 6 6 10a6 6 0 1 1-12 0c0-2 1-4 3-5 0 2 1 3 2 3 0-3-1-5 1-8Z" fill="currentColor"/></symbol>
+      <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 7v5l3 2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+      <symbol id="i-bolt" viewBox="0 0 24 24"><path d="M13 2 5 14h6l-1 8 9-13h-6l1-7Z" fill="currentColor"/></symbol>
+    </defs>
+  </svg>
+</div>
+
+<div class="deco" aria-hidden="true">
+  <div class="world world-magic">
+    <svg class="world-castle" viewBox="0 0 800 260" preserveAspectRatio="xMidYMax slice">
+      <g class="tower" stroke="var(--line)" stroke-width="4" stroke-linejoin="round">
         <rect x="60" y="120" width="46" height="140"/>
         <rect x="150" y="90" width="54" height="170"/>
         <rect x="300" y="130" width="44" height="130"/>
@@ -20,7 +96,7 @@
         <rect x="596" y="90" width="54" height="170"/>
         <rect x="694" y="120" width="46" height="140"/>
       </g>
-      <g class="roof" stroke="#33201C" stroke-width="4" stroke-linejoin="round">
+      <g class="roof" stroke="var(--line)" stroke-width="4" stroke-linejoin="round">
         <path d="M52 120 L83 74 L114 120 Z"/>
         <path d="M142 90 L177 36 L212 90 Z"/>
         <path d="M292 130 L322 88 L352 130 Z"/>
@@ -29,23 +105,87 @@
         <path d="M588 90 L623 36 L658 90 Z"/>
         <path d="M686 120 L717 74 L748 120 Z"/>
       </g>
-      <g class="flag">
-        <rect x="398" y="-24" width="4" height="24"/>
-        <path d="M402 -24 L432 -16 L402 -8 Z"/>
-      </g>
-      <g fill="#33201C" opacity=".7">
-        <rect x="376" y="210" width="20" height="50" rx="10"/>
-        <rect x="404" y="210" width="20" height="50" rx="10"/>
-        <rect x="83" y="160" width="14" height="22" rx="7"/>
-        <rect x="83" y="196" width="14" height="22" rx="7"/>
-        <rect x="170" y="130" width="14" height="22" rx="7"/>
-        <rect x="170" y="166" width="14" height="22" rx="7"/>
-        <rect x="318" y="170" width="12" height="20" rx="6"/>
-        <rect x="472" y="170" width="12" height="20" rx="6"/>
-        <rect x="616" y="130" width="14" height="22" rx="7"/>
-        <rect x="616" y="166" width="14" height="22" rx="7"/>
+      <g class="flag"><rect x="398" y="-24" width="4" height="24"/><path d="M402 -24 L432 -16 L402 -8 Z"/></g>
+      <g fill="var(--line)" opacity=".55">
+        <rect x="376" y="210" width="20" height="50" rx="10"/><rect x="404" y="210" width="20" height="50" rx="10"/>
+        <rect x="83" y="160" width="14" height="22" rx="7"/><rect x="83" y="196" width="14" height="22" rx="7"/>
+        <rect x="170" y="130" width="14" height="22" rx="7"/><rect x="170" y="166" width="14" height="22" rx="7"/>
+        <rect x="318" y="170" width="12" height="20" rx="6"/><rect x="472" y="170" width="12" height="20" rx="6"/>
+        <rect x="616" y="130" width="14" height="22" rx="7"/><rect x="616" y="166" width="14" height="22" rx="7"/>
       </g>
     </svg>
+    <svg class="fw fw1" viewBox="0 0 100 100"><g stroke="var(--scene1)" stroke-width="3" stroke-linecap="round" fill="none"><path d="M50 8v18M50 74v18M8 50h18M74 50h18M20 20l12 12M68 68l12 12M80 20L68 32M32 68L20 80"/></g><circle cx="50" cy="50" r="7" fill="var(--scene2)"/></svg>
+    <svg class="fw fw2" viewBox="0 0 100 100"><g stroke="var(--scene2)" stroke-width="3" stroke-linecap="round" fill="none"><path d="M50 10v16M50 74v16M10 50h16M74 50h16M22 22l11 11M67 67l11 11M78 22L67 33M33 67L22 78"/></g><circle cx="50" cy="50" r="6" fill="var(--scene1)"/></svg>
+    <svg class="fw fw3" viewBox="0 0 100 100"><g stroke="var(--scene1)" stroke-width="3" stroke-linecap="round" fill="none"><path d="M50 12v14M50 74v14M12 50h14M74 50h14M24 24l10 10M66 66l10 10M76 24L66 34M34 66L24 76"/></g><circle cx="50" cy="50" r="5" fill="var(--scene2)"/></svg>
+  </div>
+
+  <div class="world world-frost">
+    <div class="aurora"></div>
+    <svg class="world-hills" viewBox="0 0 800 200" preserveAspectRatio="xMidYMax slice">
+      <path d="M0 128q120-72 240 0t240 0 240 0 240 0V200H0Z" fill="#fff" opacity=".55"/>
+      <path d="M0 166q140-58 280 0t280 0 240 0V200H0Z" fill="#fff" opacity=".8"/>
+    </svg>
+    <svg class="flake" style="left:7%;top:16%;--d:0s;--s:20px"><use href="#flake-s"/></svg>
+    <svg class="flake" style="left:22%;top:38%;--d:.8s;--s:14px"><use href="#flake-s"/></svg>
+    <svg class="flake" style="left:41%;top:12%;--d:1.6s;--s:18px"><use href="#flake-s"/></svg>
+    <svg class="flake" style="left:63%;top:30%;--d:.4s;--s:12px"><use href="#flake-s"/></svg>
+    <svg class="flake" style="left:78%;top:14%;--d:1.2s;--s:22px"><use href="#flake-s"/></svg>
+    <svg class="flake" style="left:90%;top:42%;--d:2s;--s:15px"><use href="#flake-s"/></svg>
+    <svg class="flake" style="left:52%;top:56%;--d:1s;--s:10px"><use href="#flake-s"/></svg>
+    <svg class="flake" style="left:14%;top:62%;--d:2.4s;--s:11px"><use href="#flake-s"/></svg>
+  </div>
+
+  <div class="world world-ocean">
+    <svg class="world-waves" viewBox="0 0 800 200" preserveAspectRatio="xMidYMax slice">
+      <path d="M0 120q50-28 100 0t100 0 100 0 100 0 100 0 100 0 100 0 100 0V200H0Z" fill="#fff" opacity=".45"/>
+      <path d="M0 158q50-24 100 0t100 0 100 0 100 0 100 0 100 0 100 0 100 0V200H0Z" fill="#fff" opacity=".7"/>
+    </svg>
+    <svg class="fish fish1" viewBox="0 0 40 24"><use href="#fish-s"/></svg>
+    <svg class="fish fish2" viewBox="0 0 40 24"><use href="#fish-s"/></svg>
+    <svg class="fish fish3" viewBox="0 0 40 24"><use href="#fish-s"/></svg>
+    <i class="bubble" style="left:9%;bottom:18%;--d:0s;--s:14px"></i>
+    <i class="bubble" style="left:18%;bottom:8%;--d:1.4s;--s:9px"></i>
+    <i class="bubble" style="left:35%;bottom:14%;--d:.7s;--s:18px"></i>
+    <i class="bubble" style="left:68%;bottom:10%;--d:2.1s;--s:11px"></i>
+    <i class="bubble" style="left:82%;bottom:20%;--d:.3s;--s:16px"></i>
+    <i class="bubble" style="left:93%;bottom:9%;--d:1.8s;--s:8px"></i>
+  </div>
+
+  <div class="world world-jungle">
+    <div class="sunsun"></div>
+    <svg class="world-hills" viewBox="0 0 800 200" preserveAspectRatio="xMidYMax slice">
+      <path d="M0 140q130-78 260 0t270 0 270 0V200H0Z" fill="var(--scene2)" opacity=".45"/>
+      <path d="M0 172q150-52 300 0t300 0 200 0V200H0Z" fill="var(--scene2)" opacity=".7"/>
+    </svg>
+    <svg class="leaf" style="left:8%;top:18%;--d:0s;--s:22px;--r:12deg"><use href="#leaf-s"/></svg>
+    <svg class="leaf" style="left:26%;top:44%;--d:1.1s;--s:16px;--r:-24deg"><use href="#leaf-s"/></svg>
+    <svg class="leaf" style="left:48%;top:14%;--d:2.2s;--s:19px;--r:28deg"><use href="#leaf-s"/></svg>
+    <svg class="leaf" style="left:70%;top:36%;--d:.6s;--s:14px;--r:-8deg"><use href="#leaf-s"/></svg>
+    <svg class="leaf" style="left:88%;top:20%;--d:1.7s;--s:24px;--r:18deg"><use href="#leaf-s"/></svg>
+  </div>
+
+  <div class="world world-star">
+    <svg class="spark" style="left:6%;top:12%;--d:0s;--s:12px"><use href="#spark-s"/></svg>
+    <svg class="spark" style="left:18%;top:30%;--d:1.2s;--s:8px"><use href="#spark-s"/></svg>
+    <svg class="spark" style="left:33%;top:10%;--d:.6s;--s:15px"><use href="#spark-s"/></svg>
+    <svg class="spark" style="left:47%;top:24%;--d:2s;--s:9px"><use href="#spark-s"/></svg>
+    <svg class="spark" style="left:62%;top:8%;--d:.9s;--s:12px"><use href="#spark-s"/></svg>
+    <svg class="spark" style="left:75%;top:28%;--d:1.6s;--s:10px"><use href="#spark-s"/></svg>
+    <svg class="spark" style="left:88%;top:12%;--d:.3s;--s:16px"><use href="#spark-s"/></svg>
+    <svg class="spark" style="left:93%;top:40%;--d:2.4s;--s:8px"><use href="#spark-s"/></svg>
+    <svg class="world-planet" viewBox="0 0 200 200"><circle cx="100" cy="100" r="46" fill="var(--scene1)" opacity=".5"/><ellipse cx="100" cy="100" rx="82" ry="18" fill="none" stroke="var(--scene2)" stroke-width="7" opacity=".6" transform="rotate(-16 100 100)"/></svg>
+    <svg class="world-rocket" viewBox="0 0 60 96"><use href="#rocket-s"/></svg>
+  </div>
+
+  <div class="world world-toy">
+    <div class="cloud c1"></div>
+    <div class="cloud c2"></div>
+    <div class="cloud c3"></div>
+    <div class="balloon b1"></div>
+    <div class="balloon b2"></div>
+    <div class="balloon b3"></div>
+    <div class="block bk1"></div>
+    <div class="block bk2"></div>
   </div>
 </div>
 
@@ -53,28 +193,33 @@
   <div class="topbar-in">
     <div class="brand" id="brandHome">
       <svg viewBox="0 0 120 120" aria-hidden="true">
-        <g stroke="#33201C" stroke-width="4" stroke-linejoin="round">
-          <circle cx="34" cy="30" r="17" fill="#FFD166"/>
-          <circle cx="86" cy="30" r="17" fill="#FFD166"/>
-          <circle cx="60" cy="64" r="42" fill="#FFD166"/>
-          <ellipse cx="60" cy="74" rx="26" ry="20" fill="#FFF3DA"/>
-          <path d="M26 44 Q60 22 94 44" fill="none" stroke="#33201C" stroke-width="5"/>
-          <circle cx="30" cy="42" r="7" fill="#E8453C" stroke="#33201C" stroke-width="3"/>
+        <g stroke="var(--mascot-line,#33201C)" stroke-width="4" stroke-linejoin="round">
+          <circle cx="34" cy="30" r="17" fill="var(--mascot-body)"/>
+          <circle cx="86" cy="30" r="17" fill="var(--mascot-body)"/>
+          <circle cx="60" cy="64" r="42" fill="var(--mascot-body)"/>
+          <ellipse cx="60" cy="74" rx="26" ry="20" fill="var(--mascot-belly)"/>
         </g>
-        <g fill="#33201C">
+        <g fill="var(--mascot-accent)" stroke="var(--mascot-line,#33201C)" stroke-width="3" stroke-linejoin="round">
+          <path d="M32 46 Q26 34 40 36 L60 42 L80 36 Q94 34 88 46 L84 50 Q60 40 36 50 Z"/>
+        </g>
+        <g fill="var(--mascot-line,#33201C)">
           <ellipse cx="46" cy="58" rx="5" ry="6"/><ellipse cx="74" cy="58" rx="5" ry="6"/>
         </g>
         <circle cx="47.5" cy="56" r="1.8" fill="#fff"/><circle cx="75.5" cy="56" r="1.8" fill="#fff"/>
-        <ellipse cx="60" cy="68" rx="7" ry="5" fill="#33201C"/>
-        <path d="M50 78 Q60 86 70 78" fill="none" stroke="#33201C" stroke-width="3.5" stroke-linecap="round"/>
-        <circle cx="34" cy="72" r="6" fill="#FFB3B3" opacity=".75"/>
-        <circle cx="86" cy="72" r="6" fill="#FFB3B3" opacity=".75"/>
+        <ellipse cx="60" cy="68" rx="7" ry="5" fill="var(--mascot-line,#33201C)"/>
+        <path d="M50 78 Q60 86 70 78" fill="none" stroke="var(--mascot-line,#33201C)" stroke-width="3.5" stroke-linecap="round"/>
+        <circle cx="34" cy="72" r="6" fill="var(--mascot-accent)" opacity=".5"/>
+        <circle cx="86" cy="72" r="6" fill="var(--mascot-accent)" opacity=".5"/>
       </svg>
       <div><b>心心的打字乐园</b><span>一年级拼音打字</span></div>
     </div>
     <div class="topright">
-      <button class="iconbtn" id="btnSkin" title="换皮肤">🎨</button>
-      <button class="account" id="btnAccount"><span class="ava" id="curAva">🐭</span><span id="curName">选择账号</span><span>▾</span></button>
+      <button class="iconbtn" id="btnSkin" title="换皮肤" aria-label="换皮肤">
+        <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-palette"/></svg>
+      </button>
+      <button class="account" id="btnAccount" aria-haspopup="dialog">
+        <span class="ava" id="curAva">🐭</span><span id="curName">选择账号</span><span class="caret">▾</span>
+      </button>
     </div>
   </div>
 </header>
@@ -85,10 +230,17 @@
     <div class="login">
       <div class="login-card">
         <div class="login-art">
-          <img src="__CASTLE__" alt="魔法城堡">
+          <div class="login-glow"></div>
+          <div class="login-dots" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+          <svg class="login-emblem em-magic" viewBox="0 0 200 200" aria-hidden="true"><use href="#em-magic"/></svg>
+          <svg class="login-emblem em-frost" viewBox="0 0 200 200" aria-hidden="true"><use href="#em-frost"/></svg>
+          <svg class="login-emblem em-ocean" viewBox="0 0 200 200" aria-hidden="true"><use href="#em-ocean"/></svg>
+          <svg class="login-emblem em-jungle" viewBox="0 0 200 200" aria-hidden="true"><use href="#em-jungle"/></svg>
+          <svg class="login-emblem em-star" viewBox="0 0 200 200" aria-hidden="true"><use href="#em-star"/></svg>
+          <svg class="login-emblem em-toy" viewBox="0 0 200 200" aria-hidden="true"><use href="#em-toy"/></svg>
           <div class="login-art-txt">
             <b>心心的打字乐园</b>
-            <span>跟着城堡一起，把拼音敲出来</span>
+            <span>选一个喜欢的世界，把拼音敲出来</span>
           </div>
         </div>
         <div class="login-main">
@@ -104,14 +256,14 @@
   <section id="view-home" class="view hidden">
     <div class="hero">
       <div class="mascot" data-mascot></div>
-      <div style="flex:1;min-width:240px">
+      <div class="hero-copy">
         <h2 id="hello">你好呀！</h2>
         <p class="tip" id="heroTip">今天练一小节，键盘就记住你啦。</p>
         <div class="mini" id="heroMini"></div>
       </div>
-      <button class="btn" id="btnContinue">继续上次的课</button>
+      <button class="btn btn-lg" id="btnContinue">继续上次的课</button>
     </div>
-    <div class="tabs" id="tabs"></div>
+    <div class="tabs" id="tabs" role="tablist" aria-label="课程分类"></div>
     <div class="quicknav">
       <span>点一门课就开始</span>
       <button class="btn sm ghost" id="navRecords">学习记录</button>
@@ -121,10 +273,10 @@
     <div class="lesson-grid" id="lessonGrid"></div>
     <div id="customArea"></div>
     <div class="tips">
-      <div class="tip"><b>🖐 手指放好</b><span>左手 asdf，右手 jkl;，两个大拇指管空格</span></div>
-      <div class="tip"><b>👀 眼睛看屏幕</b><span>不要低头找键，跟着亮起来的键走</span></div>
-      <div class="tip"><b>🙂 打错也没关系</b><span>打错的字母会变红，按 back 退回去重打就行</span></div>
-      <div class="tip"><b>⌨️ 输入法切英文</b><span>打字前换成英文输入法，不然会弹候选框挡住</span></div>
+      <div class="tip"><b><svg class="tip-ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-hand"/></svg>手指放好</b><span>左手 asdf，右手 jkl;，两个大拇指管空格</span></div>
+      <div class="tip"><b><svg class="tip-ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-eye"/></svg>眼睛看屏幕</b><span>不要低头找键，跟着亮起来的键走</span></div>
+      <div class="tip"><b><svg class="tip-ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-smile"/></svg>打错也没关系</b><span>打错的字母会变红，按 back 退回去重打就行</span></div>
+      <div class="tip"><b><svg class="tip-ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-keyboard"/></svg>输入法切英文</b><span>打字前换成英文输入法，不然会弹候选框挡住</span></div>
     </div>
   </section>
 
@@ -140,7 +292,7 @@
     <div class="section-title">最近 7 天练习量<small>每次练完自动记录</small></div>
     <div class="card"><div class="chart" id="chart"></div></div>
     <div class="section-title">最近的练习<small>最新的在最上面</small></div>
-    <div class="card" style="padding:6px 10px" id="recTableBox"></div>
+    <div class="card pad-list" id="recTableBox"></div>
   </section>
 
   <!-- ===== 视图：我的课程 ===== -->
@@ -151,8 +303,8 @@
       <button class="btn ghost sm" id="btnBackHome2">回首页</button>
       <button class="btn sm" id="btnNewCustom">+ 新建课程</button>
     </div>
-    <div class="card" style="padding:16px;margin-bottom:18px">
-      <div style="font-size:14px;color:var(--ink2);line-height:1.7">
+    <div class="card note-card">
+      <div class="note-text">
         把课文、生字表、听写内容粘贴进来，会自动注上拼音，多音字可以在下面逐个改。
         一行算一小段，太长的话练起来会累，建议每行不超过 10 个字。
       </div>
@@ -166,7 +318,7 @@
       <h2>打印课文</h2>
       <span class="spacer"></span>
       <button class="btn ghost sm" id="btnBackHome3">回首页</button>
-      <button class="btn sm" id="btnDoPrint">🖨 打印</button>
+      <button class="btn sm" id="btnDoPrint">打印</button>
     </div>
     <div class="print-tools no-print">
       <select id="printLesson" style="max-width:320px"></select>
@@ -187,7 +339,7 @@
 <!-- ===== 打字页 ===== -->
 <section class="typing hidden" id="typing">
   <div class="ty-head">
-    <button class="iconbtn" id="btnQuit" title="返回">←</button>
+    <button class="iconbtn" id="btnQuit" title="返回" aria-label="返回课程列表">←</button>
     <div class="ty-crumb">
       <span id="crumbCat">指法基础</span><i>/</i>
       <span id="crumbIdx">第 1 课</span><i>/</i>
@@ -195,18 +347,21 @@
     </div>
     <div class="ty-flash" id="tyFlash"></div>
     <div class="ty-tools">
-      <button class="tbtn" id="btnSpeak">朗读</button>
+      <button class="tbtn" id="btnSpeak" aria-pressed="false">朗读</button>
       <button class="tbtn" id="btnRestart">重来</button>
       <button class="tbtn" id="btnKbToggle">键盘</button>
-      <button class="tbtn" id="btnSound">音效</button>
+      <button class="tbtn" id="btnSound" aria-pressed="true" title="开关按键音">音效</button>
     </div>
   </div>
 
   <div class="ty-main">
     <div class="ty-col">
       <div class="textbox"><div class="lines" id="lines"></div></div>
-      <div class="ty-hint" id="tyHint"></div>
       <div class="progress"><i id="progBar"></i></div>
+      <div class="ty-hint-row">
+        <div class="ty-hint" id="tyHint"></div>
+        <button class="spell-btn" id="btnSpell" type="button" title="慢慢读当前这个字" aria-label="拼读当前这个字">拼读</button>
+      </div>
     </div>
     <aside class="ty-rail">
       <div class="rail-item"><span>速 度</span><b id="stSpeed">0</b><em>字/分</em></div>
@@ -246,9 +401,10 @@
 </section>
 
 <!-- ===== 结算 ===== -->
-<div class="modal hidden" id="resultModal">
+<div class="modal hidden" id="resultModal" role="dialog" aria-modal="true" aria-labelledby="resTitle">
   <div class="modal-box">
-    <div style="display:flex;justify-content:center"><div class="mascot" data-mascot style="width:110px;height:110px"></div></div>
+    <div class="confetti" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+    <div class="modal-mascot"><div class="mascot" data-mascot style="width:118px;height:118px"></div></div>
     <h2 id="resTitle">太棒啦！</h2>
     <p class="sub" id="resSub"></p>
     <div class="big-stars" id="resStars"></div>
@@ -257,7 +413,7 @@
       <div><b id="resAcc">0%</b><span>准确率</span></div>
       <div><b id="resTime">0"</b><span>用时</span></div>
     </div>
-    <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:6px">
+    <div class="modal-actions">
       <button class="btn ghost" id="btnAgain">再来一次</button>
       <button class="btn" id="btnNext">下一课</button>
       <button class="btn ghost" id="btnBackList">回课程列表</button>
@@ -266,18 +422,18 @@
 </div>
 
 <!-- ===== 账号弹层 ===== -->
-<div class="sheet hidden" id="accSheet">
+<div class="sheet hidden" id="accSheet" role="dialog" aria-modal="true" aria-labelledby="accSheetTitle">
   <div class="sheet-box">
-    <h3>切换账号</h3>
-    <div class="acc-grid" id="sheetAccGrid" style="grid-template-columns:repeat(auto-fill,minmax(120px,1fr))"></div>
-    <div style="margin:18px 0 6px;font-size:14px;color:var(--ink2)">新建一个账号</div>
+    <h3 id="accSheetTitle">切换账号</h3>
+    <div class="acc-grid sheet-acc-grid" id="sheetAccGrid"></div>
+    <div class="sheet-label">新建一个账号</div>
     <div class="fieldrow">
-      <input type="text" id="newName" placeholder="名字，比如：小宝" maxlength="8">
+      <input type="text" id="newName" placeholder="名字，比如：小宝" maxlength="8" aria-label="新账号名字">
       <button class="btn sm" id="btnAddAcc">建好</button>
     </div>
-    <div class="ava-pick" id="avaPick"></div>
-    <div style="display:flex;gap:8px;justify-content:space-between;margin-top:18px;flex-wrap:wrap">
-      <div style="display:flex;gap:8px;flex-wrap:wrap">
+    <div class="ava-pick" id="avaPick" aria-label="选择头像"></div>
+    <div class="sheet-actions spread">
+      <div class="sheet-actions">
         <button class="btn ghost sm" id="btnDataFile">数据文件</button>
         <button class="btn ghost sm" id="btnExport">导出备份</button>
         <button class="btn ghost sm" id="btnImport">导入备份</button>
@@ -285,18 +441,17 @@
       </div>
       <button class="btn ghost sm" id="btnCloseAcc">关闭</button>
     </div>
-    <div style="font-size:12px;color:var(--ink2);margin-top:10px;line-height:1.6">
-      记录默认存在这台电脑的浏览器里；点“数据文件”可以把它存进项目 data 文件夹，每次练习自动写入。</div>
+    <div class="sheet-note">记录默认存在这台电脑的浏览器里；点“数据文件”可以把它存进项目 data 文件夹，每次练习自动写入。</div>
   </div>
 </div>
 
 <!-- ===== 数据文件弹层 ===== -->
-<div class="sheet hidden" id="dataSheet">
+<div class="sheet hidden" id="dataSheet" role="dialog" aria-modal="true" aria-labelledby="dataSheetTitle">
   <div class="sheet-box">
-    <h3>数据文件</h3>
+    <h3 id="dataSheetTitle">数据文件</h3>
     <p class="df-lead">把心心的练习记录存成一个文件（建议放进项目的 <code>data</code> 文件夹）。连上以后，每次练完都会自动写进去，换浏览器、清缓存都不怕丢。</p>
     <div class="df-card">
-      <div class="df-ic">📄</div>
+      <div class="df-ic" aria-hidden="true">JSON</div>
       <div class="df-info">
         <b id="dfName">还没有连接数据文件</b>
         <span id="dfStatus">现在记录只存在这台电脑的浏览器里</span>
@@ -314,24 +469,24 @@
 </div>
 
 <!-- ===== 皮肤弹层 ===== -->
-<div class="sheet hidden" id="skinSheet">
-  <div class="sheet-box" style="text-align:center">
-    <h3>换一套皮肤</h3>
-    <p style="font-size:13px;color:var(--ink2);margin:0 0 14px">每个账号记住自己喜欢的</p>
+<div class="sheet hidden" id="skinSheet" role="dialog" aria-modal="true" aria-labelledby="skinSheetTitle">
+  <div class="sheet-box skin-box">
+    <h3 id="skinSheetTitle">换一套主题</h3>
+    <p class="skin-lead">每个账号记住自己喜欢的主题</p>
     <div class="skins" id="skinList"></div>
-    <div style="margin-top:18px"><button class="btn ghost sm" id="btnCloseSkin">好了</button></div>
+    <div class="sheet-actions center"><button class="btn ghost sm" id="btnCloseSkin">好了</button></div>
   </div>
 </div>
 
 <!-- ===== 自定义课程编辑 ===== -->
-<div class="sheet hidden" id="customSheet">
-  <div class="sheet-box" style="width:min(720px,100%)">
+<div class="sheet hidden" id="customSheet" role="dialog" aria-modal="true" aria-labelledby="customTitle">
+  <div class="sheet-box wide">
     <h3 id="customTitle">新建课程</h3>
-    <div class="fieldrow"><input type="text" id="customName" placeholder="课程名字，比如：语文第三课" maxlength="20"></div>
-    <textarea id="customText" rows="5" placeholder="把课文粘贴到这里，一行一段&#10;例：小小的船儿两头尖"></textarea>
-    <div style="display:flex;gap:10px;align-items:center;margin-top:10px">
+    <div class="fieldrow"><input type="text" id="customName" placeholder="课程名字，比如：语文第三课" maxlength="20" aria-label="课程名字"></div>
+    <textarea id="customText" rows="5" placeholder="把课文粘贴到这里，一行一段&#10;例：小小的船儿两头尖" aria-label="课程内容"></textarea>
+    <div class="calib-row">
       <button class="btn sm ghost" id="btnCalib">自动注音</button>
-      <span style="font-size:13px;color:var(--ink2)" id="calibHint">粘贴后点一下，拼音会自动出来，可以逐个修改</span>
+      <span id="calibHint">粘贴后点一下，拼音会自动出来，可以逐个修改</span>
     </div>
     <div class="calib" id="calibBox"></div>
     <div class="sheet-actions">
@@ -341,4 +496,4 @@
   </div>
 </div>
 
-<div class="toast" id="toast"></div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>

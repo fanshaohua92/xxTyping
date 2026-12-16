@@ -200,10 +200,18 @@ def main():
         markup = markup.replace("__CASTLE__", "data:image/jpeg;base64," + _b64)
     js = open(os.path.join(HERE, "app.js"), encoding="utf-8").read()
     # 按键音内联（打字鸭原版音效），保证单文件离线也能响
+    _sfx_info = []
     for _ph, _rel in (("__SND_CLICK__", "snd/click.mp3"), ("__SND_ERROR__", "snd/error.mp3")):
         _p = os.path.join(HERE, _rel)
         if os.path.exists(_p):
-            js = js.replace(_ph, base64.b64encode(open(_p, "rb").read()).decode())
+            _raw = open(_p, "rb").read()
+            js = js.replace(_ph, base64.b64encode(_raw).decode())
+            _sfx_info.append("%s=%dB" % (_ph.replace("__SND_", "").replace("__", "").lower(), len(_raw)))
+        else:
+            print("ERROR: 缺少音效文件 %s" % _rel)
+    if "__SND_" in js:
+        print("ERROR: 音效占位符没有被替换，检查 build/snd/ 目录")
+        sys.exit(1)
 
     data = "window.LESSONS=" + json.dumps(lessons, ensure_ascii=False, separators=(",", ":")) + ";\n"
     data += "window.DICT=" + json.dumps(dct, ensure_ascii=False, separators=(",", ":")) + ";\n"
@@ -233,7 +241,7 @@ def main():
     out = os.path.join(OUT_DIR, "心心的打字乐园.html")
     with open(out, "w", encoding="utf-8") as f:
         f.write(html)
-    print("lessons:", len(lessons), "dict:", len(dct), "bytes:", len(html.encode("utf-8")))
+    print("lessons:", len(lessons), "dict:", len(dct), "bytes:", len(html.encode("utf-8")), "sfx:", " ".join(_sfx_info) or "none")
 
     # 检查 p/d 长度一致
     bad = []

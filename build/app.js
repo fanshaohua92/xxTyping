@@ -2,13 +2,15 @@
 const STORE_KEY = 'dazi_leyuan_v1';
 
 const SKINS = [
-  { id:'magic',  name:'魔法城堡', emoji:'🏰', sw:'sw-magic'  },
-  { id:'honey',  name:'蜜糖黄',   emoji:'🍯', sw:'sw-honey'  },
-  { id:'sakura', name:'樱花粉',   emoji:'🌸', sw:'sw-sakura' },
-  { id:'ocean',  name:'海洋蓝',   emoji:'🐳', sw:'sw-ocean'  },
-  { id:'forest', name:'森林绿',   emoji:'🌳', sw:'sw-forest' },
-  { id:'night',  name:'星空夜',   emoji:'🌙', sw:'sw-night'  }
+  { id:'magic',  name:'魔法王国', sw:'sw-magic',  colors:['#6B3B8F','#FFD166','#E8453C'] },
+  { id:'frost',  name:'冰雪王国', sw:'sw-frost',  colors:['#BFE8FF','#8FE3FF','#C9B6FF'] },
+  { id:'ocean',  name:'海底世界', sw:'sw-ocean',  colors:['#8FE0DF','#7FE0DC','#FF9C7A'] },
+  { id:'jungle', name:'丛林冒险', sw:'sw-jungle', colors:['#C3E79A','#A9E38A','#F2A63B'] },
+  { id:'star',   name:'星际奇遇', sw:'sw-star',   colors:['#2C3163','#4B3F8F','#FF6FB5'] },
+  { id:'toy',    name:'玩具乐园', sw:'sw-toy',    colors:['#BFE4FF','#FFD93D','#FF6B6B'] }
 ];
+/* 旧版皮肤 id 兼容：老账号存的是这些名字 */
+const SKIN_LEGACY = { honey:'magic', sakura:'frost', forest:'jungle', night:'star' };
 
 const AVATARS = ['🐭','🐻','🐰','🐯','🦊','🐼','🐨','🦁','🐸','🐧','🦄','🐳'];
 
@@ -30,23 +32,59 @@ function esc(str){
 
 const MASCOT = `
 <svg viewBox="0 0 120 120" aria-hidden="true">
-  <g stroke="#33201C" stroke-width="4" stroke-linejoin="round">
-    <circle cx="32" cy="34" r="17" fill="#FFD166"/>
-    <circle cx="88" cy="34" r="17" fill="#FFD166"/>
-    <circle cx="60" cy="66" r="41" fill="#FFD166"/>
-    <ellipse cx="60" cy="76" rx="25" ry="19" fill="#FFF3DA"/>
+  <g stroke="var(--mascot-line,#33201C)" stroke-width="4" stroke-linejoin="round">
+    <circle cx="32" cy="34" r="17" fill="var(--mascot-body)"/>
+    <circle cx="88" cy="34" r="17" fill="var(--mascot-body)"/>
+    <circle cx="60" cy="66" r="41" fill="var(--mascot-body)"/>
+    <ellipse cx="60" cy="76" rx="25" ry="19" fill="var(--mascot-belly)"/>
   </g>
-  <g fill="#E8453C" stroke="#33201C" stroke-width="3" stroke-linejoin="round">
+  <g fill="var(--mascot-accent)" stroke="var(--mascot-line,#33201C)" stroke-width="3" stroke-linejoin="round">
     <path d="M57 21 L43 11 Q38 21 43 31 Z"/>
     <path d="M63 21 L77 11 Q82 21 77 31 Z"/>
     <circle cx="60" cy="21" r="5"/>
   </g>
-  <g fill="#33201C"><ellipse cx="46" cy="60" rx="5" ry="6"/><ellipse cx="74" cy="60" rx="5" ry="6"/></g>
+  <g fill="var(--mascot-line,#33201C)"><ellipse cx="46" cy="60" rx="5" ry="6"/><ellipse cx="74" cy="60" rx="5" ry="6"/></g>
   <circle cx="47.5" cy="58" r="1.8" fill="#fff"/><circle cx="75.5" cy="58" r="1.8" fill="#fff"/>
-  <ellipse cx="60" cy="70" rx="7" ry="5" fill="#33201C"/>
-  <path d="M50 80 Q60 88 70 80" fill="none" stroke="#33201C" stroke-width="3.5" stroke-linecap="round"/>
-  <circle cx="31" cy="75" r="6" fill="#FFB3B3" opacity=".8"/>
-  <circle cx="89" cy="75" r="6" fill="#FFB3B3" opacity=".8"/>
+  <ellipse cx="60" cy="70" rx="7" ry="5" fill="var(--mascot-line,#33201C)"/>
+  <path d="M50 80 Q60 88 70 80" fill="none" stroke="var(--mascot-line,#33201C)" stroke-width="3.5" stroke-linecap="round"/>
+  <circle cx="31" cy="75" r="6" fill="var(--mascot-accent)" opacity=".45"/>
+  <circle cx="89" cy="75" r="6" fill="var(--mascot-accent)" opacity=".45"/>
+
+  <!-- 主题配件（按 data-skin 显示） -->
+  <g class="acc acc-magic" stroke="var(--mascot-line,#33201C)" stroke-width="2.6" stroke-linejoin="round">
+    <path d="M38 24 L40 8 L50 17 L60 5 L70 17 L80 8 L82 24 Z" fill="#FFD166"/>
+    <circle cx="60" cy="17" r="3.5" fill="var(--mascot-accent)"/>
+    <circle cx="46" cy="16" r="2.6" fill="var(--mascot-accent)"/>
+    <circle cx="74" cy="16" r="2.6" fill="var(--mascot-accent)"/>
+  </g>
+  <g class="acc acc-frost" stroke="var(--mascot-line,#33201C)" stroke-width="2.6" stroke-linejoin="round">
+    <path d="M26 31 Q60 -8 94 31 L88 38 Q60 24 32 38 Z" fill="var(--scene1)"/>
+    <circle cx="60" cy="3" r="7" fill="#fff"/>
+    <path d="M32 33 Q60 26 88 33" fill="none" stroke="#fff" stroke-width="4" opacity=".75"/>
+  </g>
+  <g class="acc acc-ocean" stroke="var(--scene1)" stroke-width="5" fill="none">
+    <circle cx="46" cy="58" r="13" fill="rgba(255,255,255,.22)"/>
+    <circle cx="74" cy="58" r="13" fill="rgba(255,255,255,.22)"/>
+    <path d="M20 56 H33 M59 58 H61 M87 56 H100"/>
+    <path d="M50 51 Q54 46 58 51" stroke-width="3"/>
+  </g>
+  <g class="acc acc-jungle" stroke="var(--mascot-line,#33201C)" stroke-width="2.6" stroke-linejoin="round">
+    <path d="M62 10 C40 2 27 18 31 33 C49 35 63 24 62 10 Z" fill="var(--scene2)"/>
+    <path d="M62 10 C52 18 46 25 40 32" fill="none" stroke="var(--mascot-line,#33201C)" stroke-width="2" opacity=".5"/>
+    <path d="M62 10 Q66 5 70 4" fill="none" stroke="var(--mascot-line,#33201C)" stroke-width="2.4"/>
+  </g>
+  <g class="acc acc-star" fill="none" stroke="var(--scene1)" stroke-width="3.4">
+    <circle cx="60" cy="62" r="50" fill="rgba(180,225,255,.16)"/>
+    <path d="M28 30 Q40 16 58 16" stroke="#fff" stroke-width="3" opacity=".8"/>
+    <path d="M60 12 V3" stroke-width="2.6"/>
+    <circle cx="60" cy="2" r="3.4" fill="var(--mascot-accent)" stroke="none"/>
+  </g>
+  <g class="acc acc-toy" stroke="var(--mascot-line,#33201C)" stroke-width="2.6" stroke-linejoin="round">
+    <path d="M60 4 L39 36 H81 Z" fill="var(--scene1)"/>
+    <circle cx="60" cy="3" r="5.5" fill="#FFD166"/>
+    <circle cx="55" cy="20" r="2.4" fill="#fff" stroke="none"/>
+    <circle cx="66" cy="28" r="2.4" fill="#FFD166" stroke="none"/>
+  </g>
 </svg>`;
 
 function uid(p){ return (p||'id') + '_' + Date.now().toString(36) + Math.random().toString(36).slice(2,6); }
@@ -265,17 +303,38 @@ function toneStrip(str){
 /* 按键音直接用打字鸭原版素材（内联 base64，运行时 decodeAudioData 播放） */
 const SFX_CLICK = "__SND_CLICK__";
 const SFX_ERROR = "__SND_ERROR__";
-let audioCtx = null, soundOn = true;
-let sfxClickBuf = null, sfxErrBuf = null, sfxLoading = false;
+let audioCtx = null, soundOn = true, audioPrimed = false;
+let sfxClickBuf = null, sfxErrBuf = null, sfxTried = false;
+let clickAudio = null, errAudio = null, fallbackTried = false;
 
 function b64ToBuffer(b64){
   const bin = atob(b64), n = bin.length, u = new Uint8Array(n);
   for(let i = 0; i < n; i++) u[i] = bin.charCodeAt(i);
   return u.buffer;
 }
+/* Web Audio 被挡住时，退回到内联 MP3 的 <audio> 播放 */
+function initFallbackAudio(){
+  if(fallbackTried) return;
+  fallbackTried = true;
+  try{
+    clickAudio = new Audio('data:audio/mpeg;base64,' + SFX_CLICK);
+    errAudio = new Audio('data:audio/mpeg;base64,' + SFX_ERROR);
+    clickAudio.preload = 'auto'; errAudio.preload = 'auto';
+  }catch(e){ clickAudio = null; errAudio = null; }
+}
+function playFallback(a){
+  if(!soundOn || !a) return false;
+  try{
+    a.currentTime = 0;
+    const p = a.play();
+    if(p && p.catch) p.catch(()=>{});
+    return true;
+  }catch(e){ return false; }
+}
 function loadSfx(){
-  if(sfxLoading) return;
-  sfxLoading = true;
+  initFallbackAudio();
+  if((sfxClickBuf && sfxErrBuf) || sfxTried) return;
+  sfxTried = true;
   try{
     const a = ac();
     if(!a || !a.decodeAudioData) return;
@@ -292,7 +351,9 @@ function loadSfx(){
 function playSfx(buf, gain){
   if(!soundOn || !buf) return false;
   try{
-    const a = ac(), src = a.createBufferSource(), g = a.createGain();
+    const a = ac();
+    if(!a) return false;
+    const src = a.createBufferSource(), g = a.createGain();
     src.buffer = buf;
     g.gain.value = gain === undefined ? 0.85 : gain;
     src.connect(g); g.connect(a.destination);
@@ -315,9 +376,25 @@ function beep(freq, dur, type, gain){
   }catch(e){}
 }
 function ac(){
-  if(!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-  if(audioCtx.state === 'suspended') audioCtx.resume();
+  const Ctx = window.AudioContext || window.webkitAudioContext;
+  if(!Ctx) return null;
+  if(!audioCtx){
+    try{ audioCtx = new Ctx(); }catch(e){ return null; }
+  }
+  if(audioCtx.state === 'suspended'){ try{ audioCtx.resume(); }catch(e){} }
   return audioCtx;
+}
+/* iOS / 部分浏览器要在用户手势里播一个空 buffer，后续声音才放得出来 */
+function primeAudio(){
+  if(audioPrimed) return;
+  const a = ac();
+  if(!a) return;
+  try{
+    const b = a.createBuffer(1, 1, 22050);
+    const s = a.createBufferSource();
+    s.buffer = b; s.connect(a.destination); s.start(0);
+    audioPrimed = true;
+  }catch(e){}
 }
 /* 机械键盘「嗒」：短噪声脉冲 + 低频腔体震动 */
 function keyClick(){
@@ -368,39 +445,175 @@ function keyThud(){
     src.connect(lp); lp.connect(ng); ng.connect(a.destination); src.start(t);
   }catch(e){}
 }
-const sndOK   = () => { if(!playSfx(sfxClickBuf, 0.7)) keyClick(); };
-const sndErr  = () => { if(!playSfx(sfxErrBuf, 0.8)) keyThud(); };
+const sndOK   = () => {
+  if(!soundOn) return;
+  if(playSfx(sfxClickBuf, 0.7)) return;
+  if(playFallback(clickAudio)) return;
+  keyClick();
+};
+const sndErr  = () => {
+  if(!soundOn) return;
+  if(playSfx(sfxErrBuf, 0.8)) return;
+  if(playFallback(errAudio)) return;
+  keyThud();
+};
 const sndWin  = () => { [660,880,1120,1320].forEach((f,i)=>setTimeout(()=>beep(f,0.16,'triangle',0.06), i*110)); };
 
 /* ================= 朗读 ================= */
 let speaking = false;
+let curUtt = null;
+let seqToken = 0;
+let speakWatch = null;
+function speechSupported(){
+  return 'speechSynthesis' in window;
+}
 function setSpeakBtn(on){
   const b = $('#btnSpeak');
   if(!b) return;
   b.textContent = on ? '停止朗读' : '朗读';
   b.classList.toggle('on', !!on);
+  b.setAttribute('aria-pressed', String(!!on));
   b.title = on ? '点一下停止朗读' : '把当前这一行读一遍';
 }
+function startSpeakWatch(){
+  clearInterval(speakWatch);
+  speakWatch = setInterval(()=>{
+    try{ if(speaking && speechSynthesis.speaking && speechSynthesis.paused) speechSynthesis.resume(); }catch(e){}
+  }, 900);
+}
 function stopSpeak(){
+  seqToken++;
   speaking = false;
   curUtt = null;
+  clearInterval(speakWatch); speakWatch = null;
   try{ if('speechSynthesis' in window) speechSynthesis.cancel(); }catch(e){}
   setSpeakBtn(false);
 }
-let curUtt = null;
+/* 中文用中文嗓音读汉字；纯拼音/字母那类课文用英文嗓音，读字母才清楚 */
+function makeUtt(text, rate){
+  const u = new SpeechSynthesisUtterance(text);
+  u.lang = 'zh-CN';
+  u.rate = rate || 0.85;
+  u.pitch = 1.05;
+  return u;
+}
+function speakFail(err){
+  const e = err || '';
+  if(e === 'not-allowed') toast('浏览器挡住了朗读，请再点一次试试');
+  else if(e === 'voice-unavailable' || e === 'language-unavailable') toast('这台电脑还没有中文语音，换 Chrome 或 Safari 试试');
+  else if(e !== 'canceled' && e !== 'interrupted') toast('朗读失败啦');
+}
 function speak(text, rate){
   try{
-    if(!('speechSynthesis' in window)){ toast('这台电脑的浏览器不支持朗读'); return; }
-    speechSynthesis.cancel();
-    const u = new SpeechSynthesisUtterance(text);
-    u.lang = 'zh-CN'; u.rate = rate || 0.85; u.pitch = 1.05;
+    if(!speechSupported()){ toast('这台电脑的浏览器不支持朗读'); return; }
+    text = String(text || '').trim();
+    if(!text) return;
+    /* Chrome 刚 cancel 完马上 speak 偶尔会把声音吞掉：先记下状态，忙的话缓一小拍再读 */
+    const busy = speechSynthesis.speaking || speechSynthesis.pending;
+    if(curUtt){ try{ curUtt.onend = null; curUtt.onerror = null; }catch(e){} }
+    try{ speechSynthesis.cancel(); }catch(e){}
+    const u = makeUtt(text, rate || 0.85);
     curUtt = u;
-    u.onend = ()=>{ if(curUtt === u) stopSpeak(); };
-    u.onerror = ()=>{ if(curUtt === u) stopSpeak(); };
+    const token = ++seqToken;
+    u.onstart = ()=>{ if(token === seqToken){ speaking = true; setSpeakBtn(true); } };
+    u.onend = ()=>{ if(token === seqToken && curUtt === u) stopSpeak(); };
+    u.onerror = (ev)=>{ if(token !== seqToken || curUtt !== u) return; const er = ev && ev.error; stopSpeak(); speakFail(er); };
     speaking = true;
     setSpeakBtn(true);
-    speechSynthesis.speak(u);
+    startSpeakWatch();
+    const fire = ()=>{
+      if(token !== seqToken || curUtt !== u) return;
+      try{ speechSynthesis.resume(); speechSynthesis.speak(u); }
+      catch(e){ stopSpeak(); toast('朗读失败啦'); }
+    };
+    if(busy) setTimeout(fire, 60); else fire();
   }catch(e){ toast('朗读失败啦'); stopSpeak(); }
+}
+/* 一句接一句地读（拼读用）：[{text, rate, gap}] */
+function speakSeq(items){
+  if(!speechSupported()){ toast('这台电脑的浏览器不支持朗读'); return; }
+  if(!items || !items.length) return;
+  stopSpeak();
+  const token = ++seqToken;
+  speaking = true;
+  setSpeakBtn(true);
+  startSpeakWatch();
+  let i = 0, failed = false;
+  const next = ()=>{
+    if(token !== seqToken || !speaking) return;
+    if(i >= items.length){ stopSpeak(); return; }
+    const it = items[i++];
+    const u = makeUtt(it.text, it.rate || 0.8);
+    curUtt = u;
+    u.onend = ()=>{ if(token !== seqToken) return; setTimeout(()=>{ if(token === seqToken) next(); }, it.gap || 160); };
+    u.onerror = (ev)=>{
+      if(token !== seqToken) return;
+      if(!failed){ failed = true; speakFail(ev && ev.error); }
+      setTimeout(()=>{ if(token === seqToken) next(); }, 80);
+    };
+    try{ speechSynthesis.resume(); speechSynthesis.speak(u); }
+    catch(e){ stopSpeak(); toast('朗读失败啦'); }
+  };
+  next();
+}
+
+/* 当前正在打的字：拼音、汉字（打课文时取整个字，标点/回车取前面最近的字） */
+function tokenInfo(tok){
+  if(!tok) return null;
+  const py = tok.querySelector('.py');
+  const hz = tok.querySelector('.hz');
+  const drill = tok.classList.contains('drill');
+  const pinyin = ((drill ? (hz && hz.textContent) : (py && py.textContent)) || '').trim();
+  const hanzi = (drill ? '' : ((hz && hz.textContent) || '')).trim();
+  return (pinyin || hanzi) ? { pinyin, hanzi } : null;
+}
+function stepInfo(x){
+  if(!x || x.kind !== 'letter' || !x.tok) return null;
+  /* 指法练习一组字母是一个 token，拼读只读当前这一颗键 */
+  if(x.tok.classList.contains('drill')) return { pinyin: x.ch, hanzi: '' };
+  return tokenInfo(x.tok);
+}
+function currentTokenInfo(){
+  const s = curStep();
+  if(!s) return null;
+  const own = stepInfo(s);
+  if(own) return own;
+  for(let i = Math.min(ty.idx, ty.steps.length - 1); i >= 0; i--){
+    const x = ty.steps[i];
+    const info = stepInfo(x);
+    if(info) return info;
+    if(x.page !== s.page) break;
+  }
+  /* 行首的《 没有前一个字，就往后找这一行的第一个字 */
+  for(let i = Math.max(ty.idx, 0); i < ty.steps.length; i++){
+    const x = ty.steps[i];
+    const info = stepInfo(x);
+    if(info) return info;
+    if(x.page !== s.page) break;
+  }
+  return null;
+}
+/* 单个拼音字母用中文近似音读，孩子听到的才是拼音的读法 */
+const LETTER_SOUND = {
+  a:'啊', b:'玻', c:'雌', d:'得', e:'鹅', f:'佛', g:'哥', h:'喝', i:'衣', j:'基',
+  k:'科', l:'勒', m:'摸', n:'讷', o:'喔', p:'坡', q:'欺', r:'日', s:'思', t:'特',
+  u:'乌', v:'迂', w:'乌', x:'希', y:'衣', z:'资'
+};
+/* 拼读：先慢后快读两遍这个字，拼音在提示条里闪出来 */
+function spellCurrent(){
+  const info = currentTokenInfo();
+  if(!info){ toast('这里还没有可以拼读的字'); return; }
+  if(info.pinyin) toast('拼音 ' + info.pinyin);
+  if(info.hanzi){
+    speakSeq([
+      { text: info.hanzi, rate: 0.45, gap: 320 },
+      { text: info.hanzi, rate: 0.85, gap: 0 }
+    ]);
+  } else {
+    const letter = info.pinyin.toLowerCase();
+    const sound = /^[a-z]$/.test(letter) ? LETTER_SOUND[letter] : '';
+    speakSeq([{ text: sound || info.pinyin, rate: 0.55, gap: 0 }]);
+  }
 }
 
 /* ================= 通用提示 ================= */
@@ -414,7 +627,8 @@ function toast(msg){
 
 /* ================= 皮肤 ================= */
 function applySkin(id){
-  const ok = SKINS.some(s => s.id === id) ? id : 'magic';
+  const key = SKIN_LEGACY[id] || id;
+  const ok = SKINS.some(s => s.id === key) ? key : 'magic';
   document.documentElement.setAttribute('data-skin', ok);
 }
 function setSkin(id){
@@ -528,9 +742,9 @@ function renderHome(){
   const bestWpm = d.records.reduce((m,r)=>Math.max(m, r.wpm||0), 0);
   const todayN = d.records.filter(r=>sameDay(r.at, Date.now())).length;
   $('#heroMini').innerHTML = `
-    <span class="chip">🔥 今天 ${todayN} 次</span>
-    <span class="chip">⏱ 累计 ${fmtSpan(totalSec).v} ${fmtSpan(totalSec).u}</span>
-    <span class="chip">⚡ 最快 ${bestWpm} 字/分</span>`;
+    <span class="chip"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-flame"/></svg>今天 ${todayN} 次</span>
+    <span class="chip"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-clock"/></svg>累计 ${fmtSpan(totalSec).v} ${fmtSpan(totalSec).u}</span>
+    <span class="chip"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-bolt"/></svg>最快 ${bestWpm} 字/分</span>`;
   $('#heroTip').textContent = d.records.length
     ? '练完一小节就休息一下眼睛哦。'
     : '第一次来，先试试“指法基础”第一课吧。';
@@ -633,13 +847,17 @@ function renderRecords(){
   const maxN = Math.max(1, ...days.map(x=>x.n));
   $('#chart').innerHTML = days.map(x=>`
     <div class="bar">
-      <i style="height:${Math.max(4, Math.round(x.n/maxN*100))}%"></i>
+      <i class="${x.n ? '' : 'zero'}" style="height:${Math.max(4, Math.round(x.n/maxN*100))}%"></i>
       <span>${x.label}<br>${x.n}次</span>
     </div>`).join('');
 
   const box = $('#recTableBox');
   if(!recs.length){
-    box.innerHTML = '<div class="empty">还没有记录，去练一课吧</div>';
+    box.innerHTML = `<div class="empty">还没有练习记录，先去练一课吧
+      <div style="margin-top:14px"><button class="btn sm" id="btnEmptyPractice">去练第一课</button></div>
+    </div>`;
+    const b = $('#btnEmptyPractice');
+    if(b) b.onclick = ()=>{ showView('home'); renderHome(); };
     return;
   }
   box.innerHTML = `<table class="rec"><thead><tr>
@@ -651,7 +869,7 @@ function renderRecords(){
       <td>${r.wpm} 字/分</td>
       <td>${r.acc}%</td>
       <td>${fmtTime(r.sec)}</td>
-      <td style="color:#FFB01F;letter-spacing:2px">${'★'.repeat(r.stars||0)}</td>
+      <td style="color:var(--star-gold);letter-spacing:2px">${'★'.repeat(r.stars||0)}</td>
     </tr>`).join('')}
     </tbody></table>`;
 }
@@ -661,7 +879,11 @@ function renderCustomList(){
   const list = $('#customList');
   const items = accData().custom;
   if(!items.length){
-    list.innerHTML = '<div class="empty">还没有自己的课程，点右上角“新建课程”把课文粘进来</div>';
+    list.innerHTML = `<div class="empty">还没有自己的课程，把课文粘进来就能练啦
+      <div style="margin-top:14px"><button class="btn sm" id="btnEmptyCustom">+ 新建课程</button></div>
+    </div>`;
+    const b = $('#btnEmptyCustom');
+    if(b) b.onclick = ()=> openCustomSheet(null);
     return;
   }
   list.innerHTML = '';
@@ -853,26 +1075,26 @@ let undoHinted = false;
 
 /* Mac 键盘：数字/符号键都是「上档符号 + 下档字符」两行标注（照打字鸭键盘图） */
 const KB_ROWS = [
-  // 数字行
-  [['`','~\n`','','1'],['1','!\n1','','1'],['2','@\n2','','1'],['3','#\n3','','1'],['4','$\n4','','1'],['5','%\n5','','1'],
-   ['6','^\n6','','1'],['7','&\n7','','1'],['8','*\n8','','1'],['9','(\n9','','1'],['0',')\n0','','1'],['-','_\n-','','1'],['=','+\n=','','1'],
-   ['back','back','','1.5']],
+  // 数字行（1-5 左手，6-0 右手）
+  [['`','~\n`','lp','1'],['1','!\n1','lp','1'],['2','@\n2','lr','1'],['3','#\n3','lm','1'],['4','$\n4','li','1'],['5','%\n5','li','1'],
+   ['6','^\n6','ri','1'],['7','&\n7','ri','1'],['8','*\n8','rm','1'],['9','(\n9','rr','1'],['0',')\n0','rp','1'],['-','_\n-','rp','1'],['=','+\n=','rp','1'],
+   ['back','back','rp','1.5']],
   // 上排
-  [['tab','tab','','1.5'],['q','Q','lp','1'],['w','W','lr','1'],['e','E','lm','1'],['r','R','li','1'],['t','T','li','1'],
-   ['y','Y','ri','1'],['u','U','rm','1'],['i','I','rm','1'],['o','O','rr','1'],['p','P','rp','1'],
-   ['[','{\n[','','1'],[']','}\n]','','1'],['\\','|\n\\','','1']],
+  [['tab','tab','lp','1.5'],['q','Q','lp','1'],['w','W','lr','1'],['e','E','lm','1'],['r','R','li','1'],['t','T','li','1'],
+   ['y','Y','ri','1'],['u','U','ri','1'],['i','I','rm','1'],['o','O','rr','1'],['p','P','rp','1'],
+   ['[','{\n[','rp','1'],[']','}\n]','rp','1'],['\\','|\n\\','rp','1']],
   // 中排
-  [['caps','capslock','','1.8'],['a','A','lp','1'],['s','S','lr','1'],['d','D','lm','1'],['f','F','li','1'],['g','G','li','1'],
-   ['h','H','ri','1'],['j','J','ri','1'],['k','K','rm','1'],['l','L','rr','1'],[';',':\n;','rp','1'],["'","\"\n'",'','1'],
-   ['enter','enter','','1.8']],
+  [['caps','capslock','lp','1.8'],['a','A','lp','1'],['s','S','lr','1'],['d','D','lm','1'],['f','F','li','1'],['g','G','li','1'],
+   ['h','H','ri','1'],['j','J','ri','1'],['k','K','rm','1'],['l','L','rr','1'],[';',':\n;','rp','1'],["'","\"\n'",'rp','1'],
+   ['enter','enter','rp','1.8']],
   // 下排
-  [['shift-l','shift','','2.25'],['z','Z','lp','1'],['x','X','lr','1'],['c','C','lm','1'],['v','V','li','1'],['b','B','li','1'],
+  [['shift-l','shift','lp','2.25'],['z','Z','lp','1'],['x','X','lr','1'],['c','C','lm','1'],['v','V','li','1'],['b','B','li','1'],
    ['n','N','ri','1'],['m','M','ri','1'],[',','<\n,','rm','1'],['.','>\n.','rr','1'],['/','?\n/','rp','1'],
-   ['shift-r','shift','','2.25']],
+   ['shift-r','shift','rp','2.25']],
   // 空格行
-  [['ctrl-l','ctrl','','1.15'],['opt-l','option','','1.35'],['cmd-l','command','','1.75'],
+  [['ctrl-l','ctrl','lp','1.15'],['opt-l','option','lp','1.35'],['cmd-l','command','lp','1.75'],
    ['space','space','th','5.6'],
-   ['cmd-r','command','','1.75'],['opt-r','option','','1.35'],['ctrl-r','ctrl','','1.15']]
+   ['cmd-r','command','rp','1.75'],['opt-r','option','rp','1.35'],['ctrl-r','ctrl','rp','1.15']]
 ];
 const FINGER_NAME = {
   lp:'左手小指', lr:'左手无名指', lm:'左手中指', li:'左手食指',
@@ -1205,6 +1427,27 @@ function highlightFinger(f){
   });
 }
 
+/* 提示文字里的小手：复用页面上的手部 SVG，高亮对应手指 */
+function cloneMiniHand(finger, side){
+  const src = document.querySelector(side === 'l' ? '.hand-l' : '.hand-r');
+  if(!src) return '';
+  const svg = src.cloneNode(true);
+  svg.classList.remove('hand','hand-l','hand-r');
+  svg.classList.add('mini-hand');
+  svg.removeAttribute('style');
+  svg.querySelectorAll('.fg').forEach(el=>{
+    el.classList.toggle('on', el.classList.contains('f-' + finger));
+  });
+  return svg.outerHTML;
+}
+function miniHandHTML(finger){
+  if(!finger) return '';
+  if(finger === 'th'){
+    return `<span class="mini-hands" aria-hidden="true">${cloneMiniHand('th','l')}${cloneMiniHand('th','r')}</span>`;
+  }
+  return `<span class="mini-hand-wrap" aria-hidden="true">${cloneMiniHand(finger, finger[0] === 'r' ? 'r' : 'l')}</span>`;
+}
+
 function clearWrongKey(){
   $$('.key.wrong').forEach(k=>k.classList.remove('wrong'));
 }
@@ -1226,33 +1469,35 @@ function updateKeyboard(){
     const info = PUNCT_KEY[s.ch] || {};
     const bk = keyEls[info.id];
     const bfc = bk ? (Array.from(bk.classList).find(c=>c.startsWith('f-')) || '') : '';
-    const bfn = bfc ? FINGER_NAME[bfc.slice(2)] : '';
+    const bcode = bfc ? bfc.slice(2) : '';
+    const bfn = bcode ? FINGER_NAME[bcode] : '';
     if(info.shift){
       const shId = shiftIdFor(info.id);
       const sk = keyEls[shId];
       if(sk){ sk.classList.remove('wrong'); sk.classList.add('cur'); }
-      highlightFinger([bfc ? bfc.slice(2) : '', shId === 'shift-l' ? 'lp' : 'rp']);
-      hint.innerHTML = `<span>用${shId === 'shift-l' ? '左' : '右'}手小指按住 <b class="kbd">shift</b>，再用${bfn || '手指'}按 <b class="kbd">${esc(s.ch)}</b></span>`;
+      highlightFinger([bcode, shId === 'shift-l' ? 'lp' : 'rp']);
+      hint.innerHTML = `<span>用${shId === 'shift-l' ? '左' : '右'}手小指按住 <b class="kbd">shift</b>，再用${bfn || '手指'} ${miniHandHTML(bcode)} 按 <b class="kbd">${esc(s.ch)}</b></span>`;
     } else {
-      highlightFinger(bfc ? bfc.slice(2) : '');
-      hint.innerHTML = `<span>用${bfn || '手指'}按 <b class="kbd">${esc(s.ch)}</b></span>`;
+      highlightFinger(bcode);
+      hint.innerHTML = `<span>用${bfn || '手指'} ${miniHandHTML(bcode)} 按 <b class="kbd">${esc(s.ch)}</b></span>`;
     }
     return;
   }
   if(s.kind === 'enter'){
     highlightFinger('rp');
-    hint.innerHTML = '<span>这一行打完啦，按 <b class="kbd">enter</b> 换下一行</span>';
+    hint.innerHTML = `<span>这一行打完啦，用右手小指 ${miniHandHTML('rp')} 按 <b class="kbd">enter</b> 换下一行</span>`;
     return;
   }
   if(s.kind === 'space'){
     highlightFinger('th');
-    hint.innerHTML = '<span>打完这个词啦，用大拇指按 <b class="kbd">空格</b> 到下一个</span>';
+    hint.innerHTML = `<span>打完这个词啦，用大拇指 ${miniHandHTML('th')} 按 <b class="kbd">空格</b> 到下一个</span>`;
   } else {
     const finger = keyEls[s.ch] ? (Array.from(keyEls[s.ch].classList).find(c=>c.startsWith('f-'))||'') : '';
-    const fn = finger ? FINGER_NAME[finger.slice(2)] : '';
-    highlightFinger(finger ? finger.slice(2) : '');
+    const code = finger ? finger.slice(2) : '';
+    const fn = code ? FINGER_NAME[code] : '';
+    highlightFinger(code);
     const note = /[üǖǘǚǜv]/.test(s.el.textContent) ? '　<span class="chip">ü 打 v 键</span>' : '';
-    hint.innerHTML = `<span>用 ${fn || '键盘'} 按 <b class="kbd">${s.ch === ' ' ? '空格' : esc(s.ch)}</b></span>${note}`;
+    hint.innerHTML = `<span>用 ${fn || '键盘'} ${miniHandHTML(code)} 按 <b class="kbd">${s.ch === ' ' ? '空格' : esc(s.ch)}</b></span>${note}`;
   }
 }
 
@@ -1389,15 +1634,15 @@ function finish(){
   sndWin();
 
   $('#resStars').innerHTML = [0,1,2].map(i=>`<span style="animation-delay:${i*0.12}s">${i<stars?'★':'☆'}</span>`).join('');
-  $('#resStars').style.color = '#FFB01F';
   $('#resWpm').textContent = wpm;
   $('#resAcc').textContent = acc + '%';
   $('#resTime').textContent = fmtTime(sec);
   const perfect = acc === 100;
-  const records = ['第一次就完成啦！','一字不差，厉害！','你的手指越来越灵活了','键盘开始认识你了'][Math.floor(Math.random()*4)];
-  $('#resTitle').textContent = stars === 3 ? '三颗星！' : stars === 2 ? '两颗星，不错哦' : '完成啦！';
-  $('#resSub').textContent = (perfect ? '全部打对！' : records) + (wpm > prevBest && prevBest > 0 ? ' 还破了纪录！' : '');
+  const cheer = ['第一次就完成啦！','一字不差，厉害！','你的手指越来越灵活了','键盘开始认识你了'][Math.floor(Math.random()*4)];
+  $('#resTitle').textContent = stars === 3 ? '太棒了，三颗星！' : stars === 2 ? '两颗星，真不错' : '完成啦，继续加油';
+  $('#resSub').textContent = (perfect ? '全部打对，太厉害了！' : cheer) + (wpm > prevBest && prevBest > 0 ? ' 还破了纪录！' : '');
   $('#resultModal').classList.remove('hidden');
+  setTimeout(()=>{ const b = $('#btnNext'); if(b) b.focus(); }, 60);
 }
 
 function closeResult(){
@@ -1483,9 +1728,15 @@ function renderSkins(){
   const cur = (document.documentElement.getAttribute('data-skin') || 'magic');
   SKINS.forEach(s=>{
     const b = document.createElement('button');
-    b.className = s.sw + (s.id === cur ? ' on' : '');
+    const on = s.id === cur;
+    b.className = 'skin-card ' + s.sw + (on ? ' on' : '');
     b.title = s.name;
-    b.textContent = s.emoji;
+    b.setAttribute('aria-pressed', on ? 'true' : 'false');
+    b.setAttribute('aria-label', '主题：' + s.name);
+    b.innerHTML = `
+      <span class="thumb" aria-hidden="true"></span>
+      <span class="nm"><span>${esc(s.name)}</span><span class="check" aria-hidden="true">✓</span></span>
+      <span class="dots" aria-hidden="true">${s.colors.map(c=>`<i style="background:${c}"></i>`).join('')}</span>`;
     b.onclick = ()=>{ setSkin(s.id); applySkin(s.id); };
     box.appendChild(b);
   });
@@ -1592,9 +1843,13 @@ function bind(){
     ty.kbOn = !ty.kbOn;
     $('#kbWrap').classList.toggle('kb-hidden', !ty.kbOn);
   };
+  $('#btnSpell').onclick = ()=>{ primeAudio(); spellCurrent(); };
   $('#btnSound').onclick = ()=>{
+    const b = $('#btnSound');
     soundOn = !soundOn;
-    $('#btnSound').textContent = soundOn ? '音效' : '静音';
+    b.textContent = soundOn ? '音效' : '静音';
+    b.setAttribute('aria-pressed', String(soundOn));
+    if(soundOn){ primeAudio(); loadSfx(); sndOK(); }
     toast(soundOn ? '音效打开' : '音效关掉');
   };
   $('#btnAgain').onclick = ()=>{ closeResult(); openTyping(ty.lesson); };
@@ -1641,8 +1896,9 @@ function bind(){
   });
 
   // 首次交互就把打字鸭按键音解码好，免得第一声还是合成音
-  document.addEventListener('pointerdown', loadSfx, {once:true});
-  document.addEventListener('keydown', loadSfx, {once:true});
+  // 任何一次点按/敲键都把声音通道解锁、把按键音解码好，免得第一声是合成音
+  document.addEventListener('pointerdown', ()=>{ primeAudio(); loadSfx(); }, {passive:true});
+  document.addEventListener('keydown', ()=>{ primeAudio(); loadSfx(); }, {passive:true});
 
   // 点遮罩关闭弹层
   ['accSheet','skinSheet','dataSheet'].forEach(id=>{
@@ -1657,15 +1913,9 @@ function boot(){
   if(!db.accounts.length){ db.current = null; }
   if(!db.current || !db.accounts.some(a=>a.id === db.current)) db.current = db.accounts.length ? db.accounts[0].id : null;
   applySkin((acc() && acc().skin) || 'magic');
+  initFallbackAudio();
   bind();
   renderSkins();
-  // 星星背景
-  const st = $('#stars');
-  let html = '';
-  for(let i=0;i<60;i++){
-    html += `<i style="left:${Math.random()*100}%;top:${Math.random()*100}%;animation-delay:${(Math.random()*3).toFixed(2)}s"></i>`;
-  }
-  st.innerHTML = html;
   refresh();
   showView('login');
   if(!storageOK) toast('提示：这个浏览器不让存本地数据，请用 Chrome 打开');
