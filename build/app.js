@@ -98,6 +98,7 @@ function loadDB(){
     if(raw){
       const o = JSON.parse(raw);
       if(o && Array.isArray(o.accounts)) db = Object.assign({accounts:[],current:null,data:{}}, o);
+      if(db.accounts) db.accounts.forEach(a=>{ if(!AVATARS.includes(a.avatar)) a.avatar = db.lastAvatar || AVATARS[0]; });
     }
   }catch(e){ storageOK = false; }
 }
@@ -1749,9 +1750,22 @@ function closeResult(){
 
 /* ================= 账号弹层 ================= */
 let pickedAvatar = AVATARS[0];
+let pickedAvatarDirty = false;
+let avatarEditId = null;
+
+function syncAvaPick(){
+  $$('#avaPick button').forEach(b=> b.classList.toggle('on', b.textContent === pickedAvatar));
+}
+
 function openAccSheet(focusName){
   const grid = $('#sheetAccGrid');
   grid.innerHTML = '';
+  avatarEditId = null;
+  $('#avaPickLabel').textContent = '先选个头像';
+  if(!pickedAvatarDirty){
+    const cur = acc();
+    pickedAvatar = (cur && AVATARS.includes(cur.avatar)) ? cur.avatar : (db.lastAvatar || AVATARS[0]);
+  }
   db.accounts.forEach(a=>{
     const d = db.data[a.id] || {records:[]};
     const el = document.createElement('div');
@@ -1759,15 +1773,26 @@ function openAccSheet(focusName){
     el.innerHTML = `<div class="big">${a.avatar}</div>
       <div class="nm">${esc(a.name)}</div>
       <div class="meta">${(d.records||[]).length} 次</div>
-      <div style="display:flex;gap:6px;justify-content:center;margin-top:8px">
-        <button class="btn sm ghost" style="font-size:12px;padding:3px 8px" data-ren="1">改名</button>
-        <button class="btn sm ghost" style="font-size:12px;padding:3px 8px" data-del="1">删掉</button>
+      <div style="display:flex;gap:4px;justify-content:center;flex-wrap:wrap;margin-top:8px">
+        <button class="btn sm ghost" style="font-size:12px;padding:3px 5px" data-ren="1">改名</button>
+        <button class="btn sm ghost" style="font-size:12px;padding:3px 5px" data-ava="1">换头像</button>
+        <button class="btn sm ghost" style="font-size:12px;padding:3px 5px" data-del="1">删掉</button>
       </div>`;
     el.onclick = (e)=>{
       if(e.target.dataset.ren){
         e.stopPropagation();
         const nn = prompt('改成什么名字？', a.name);
-        if(nn && nn.trim()){ a.name = nn.trim().slice(0,8); saveDB(); openAccSheet(); refresh(); }
+        if(nn && nn.trim()){ a.name = nn.trim().slice(0,8); saveDB(); pickedAvatarDirty = false; openAccSheet(); refresh(); }
+        return;
+      }
+      if(e.target.dataset.ava){
+        e.stopPropagation();
+        avatarEditId = a.id;
+        pickedAvatar = a.avatar;
+        pickedAvatarDirty = true;
+        $('#avaPickLabel').textContent = `点一个头像，给「${a.name}」换上新头像`;
+        syncAvaPick();
+        $('#avaPick').scrollIntoView({block:'nearest'});
         return;
       }
       if(e.target.dataset.del){
@@ -1777,10 +1802,11 @@ function openAccSheet(focusName){
         db.accounts = db.accounts.filter(x=>x.id !== a.id);
         delete db.data[a.id];
         if(db.current === a.id) db.current = db.accounts[0].id;
+        pickedAvatarDirty = false;
         saveDB(); openAccSheet(); refresh();
         return;
       }
-      db.current = a.id; saveDB();
+      db.current = a.id; pickedAvatarDirty = false; saveDB();
       applySkin(a.skin || 'magic');
       $('#accSheet').classList.add('hidden');
       showView('home'); refresh();
@@ -1790,15 +1816,31 @@ function openAccSheet(focusName){
   });
   const ap = $('#avaPick');
   if(!ap.dataset.built){
-    AVATARS.forEach((e,i)=>{
+    AVATARS.forEach((e)=>{
       const b = document.createElement('button');
       b.textContent = e;
-      b.className = i === 0 ? 'on' : '';
-      b.onclick = ()=>{ pickedAvatar = e; $$('#avaPick button').forEach(x=>x.classList.remove('on')); b.classList.add('on'); };
+      b.onclick = ()=>{
+        pickedAvatar = e;
+        pickedAvatarDirty = true;
+        syncAvaPick();
+        if(avatarEditId){
+          const target = db.accounts.find(x=>x.id === avatarEditId);
+          if(target){
+            target.avatar = e;
+            db.lastAvatar = e;
+            saveDB();
+            pickedAvatarDirty = false;
+            toast(`${target.name} 的头像换好啦`);
+            refresh();
+            openAccSheet();
+          }
+        }
+      };
       ap.appendChild(b);
     });
     ap.dataset.built = '1';
   }
+  syncAvaPick();
   $('#accSheet').classList.remove('hidden');
   if(focusName) setTimeout(()=>$('#newName').focus(), 50);
 }
@@ -1810,6 +1852,8 @@ function addAccount(){
   db.accounts.push(a);
   db.data[a.id] = { records:[], custom:[], lastLesson:null };
   db.current = a.id;
+  db.lastAvatar = a.avatar;
+  pickedAvatarDirty = false;
   saveDB();
   applySkin('magic');
   $('#newName').value = '';
@@ -2006,6 +2050,10 @@ function bind(){
   ['accSheet','skinSheet','dataSheet'].forEach(id=>{
     const el = $('#' + id);
     el.addEventListener('click', ev=>{ if(ev.target === el) el.classList.add('hidden'); });
+  });
+  // 已学课程的“上次成绩”二次确认框：点空白等于“先不练了”
+  $('#resultModal').addEventListener('click', ev=>{
+    if(ev.target === $('#resultModal') && resultMode === 'review') closeResult();
   });
 }
 

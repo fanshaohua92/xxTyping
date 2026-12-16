@@ -392,6 +392,8 @@ body{
 .sheet-actions.center{justify-content:center}
 .sheet-actions .sheet-actions{margin:0}
 .fieldrow{display:flex;gap:10px;align-items:center;margin:12px 0}
+.fieldrow input{flex:1;min-width:0;width:auto}
+.fieldrow .btn{flex:none;white-space:nowrap}
 input[type=text],textarea,select{
   font-family:inherit;font-size:16px;color:var(--ink);background:var(--panel2);
   border:1px solid var(--hair);border-radius:13px;padding:10px 14px;outline:none;width:100%;
@@ -406,7 +408,7 @@ textarea{resize:vertical;line-height:1.7}
 }
 .ava-pick button:hover{transform:translateY(-2px)}
 .ava-pick button.on{border-color:var(--pri2);background:var(--pri);transform:scale(1.06)}
-.sheet-acc-grid{grid-template-columns:repeat(auto-fill,minmax(132px,1fr))}
+.sheet-acc-grid{grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px}
 .sheet-acc-grid .acc-card{padding:12px 8px}
 .sheet-acc-grid .acc-card .big{width:54px;height:54px;font-size:30px;border-radius:16px;margin-bottom:6px}
 
