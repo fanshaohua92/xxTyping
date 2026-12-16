@@ -170,7 +170,7 @@ body{
 .btn.lg{font-size:18px; padding:13px 26px; border-radius:18px}
 .btn.danger{background:linear-gradient(180deg,#FF8A80,var(--bad)); color:#fff}
 .btn:disabled{opacity:.45; cursor:not-allowed; filter:grayscale(.3)}
-.btn:focus-visible,.iconbtn:focus-visible,.tbtn:focus-visible,.tab:focus-visible,.account:focus-visible,
+.btn:focus-visible,.iconbtn:focus-visible,.backbtn:focus-visible,.tbtn:focus-visible,.tab:focus-visible,.account:focus-visible,
 .skins button:focus-visible,.acc-card:focus-visible,.lesson:focus-visible,.ava-pick button:focus-visible{
   outline:3px solid var(--focus); outline-offset:3px;
 }
@@ -207,6 +207,20 @@ body{
 }
 .iconbtn:hover{background:var(--panel2)}
 .iconbtn:active{transform:translateY(2px); box-shadow:none}
+.backbtn{
+  width:76px;height:56px;flex:none;padding:0;border:0;background:transparent;cursor:pointer;
+  display:grid;place-items:center;overflow:visible;border-radius:16px;
+  filter:drop-shadow(0 4px 0 color-mix(in srgb, var(--pri) 45%, #4A3210)) drop-shadow(0 7px 7px rgba(0,0,0,.14));
+  transition:transform .16s cubic-bezier(.2,1.5,.4,1), filter .16s ease;
+}
+.backbtn svg{width:100%;height:100%;display:block;overflow:visible}
+.backbtn .ba-s1{stop-color:color-mix(in srgb, var(--pri) 58%, #fff)}
+.backbtn .ba-s2{stop-color:var(--pri)}
+.backbtn .ba-s3{stop-color:color-mix(in srgb, var(--pri) 78%, #4A3210)}
+.backbtn .ba-face{fill:var(--ink)}
+.backbtn .ba-smile{stroke:var(--ink)}
+.backbtn:hover{transform:translateX(-3px) rotate(-2deg) scale(1.04)}
+.backbtn:active{transform:translateY(3px) scale(.98);filter:drop-shadow(0 1px 0 color-mix(in srgb, var(--pri) 45%, #4A3210))}
 .account{
   display:flex;align-items:center;gap:8px;background:var(--panel);
   border:1px solid var(--hair); border-radius:16px; padding:6px 14px 6px 6px;
@@ -426,6 +440,27 @@ textarea{resize:vertical;line-height:1.7}
 .hero .mini .chip{background:color-mix(in srgb, var(--panel) 82%, transparent);backdrop-filter:blur(4px)}
 .hero .chip .ic{color:var(--pri2)}
 .hero .btn{position:relative;z-index:1}
+.btn.btn-continue{
+  display:inline-flex;align-items:center;gap:10px;
+  padding:10px 24px 13px 13px;border-radius:999px;font-size:18px;
+  border:2.5px solid color-mix(in srgb, var(--pri) 48%, #4A3210);
+  background:radial-gradient(120% 90% at 28% 0%, rgba(255,255,255,.62), transparent 56%),
+    linear-gradient(180deg, color-mix(in srgb, var(--pri) 62%, #fff) 0%, var(--pri) 55%, color-mix(in srgb, var(--pri) 80%, #4A3210) 100%);
+  box-shadow:0 6px 0 color-mix(in srgb, var(--pri) 55%, #4A3210), 0 12px 20px rgba(0,0,0,.16);
+  transform:rotate(-1.5deg);
+  transition:transform .18s cubic-bezier(.2,1.5,.4,1), box-shadow .18s ease, filter .15s ease;
+}
+.btn.btn-continue::after{
+  content:"✦";position:absolute;top:-12px;right:2px;font-size:18px;line-height:1;
+  color:var(--pri2);text-shadow:0 1px 0 rgba(255,255,255,.7);
+  animation:bcTwinkle 1.8s ease-in-out infinite;pointer-events:none;
+}
+@keyframes bcTwinkle{0%,100%{transform:rotate(-8deg) scale(.78);opacity:.65}50%{transform:rotate(16deg) scale(1.18);opacity:1}}
+.btn.btn-continue .bc-ic{width:32px;height:32px;flex:none;display:block}
+.btn.btn-continue .bc-ic svg{width:100%;height:100%;display:block}
+.btn.btn-continue .bc-play{fill:var(--pri2)}
+.btn.btn-continue:hover{transform:rotate(-1.5deg) translateY(-3px) scale(1.03);filter:brightness(1.03)}
+.btn.btn-continue:active{transform:rotate(-1.5deg) translateY(4px);box-shadow:0 2px 0 color-mix(in srgb, var(--pri) 55%, #4A3210), var(--sh1)}
 
 .mascot{display:block;animation:mascotBob 4.2s ease-in-out infinite}
 .mascot svg{width:100%;height:100%;display:block}
@@ -490,21 +525,42 @@ textarea{resize:vertical;line-height:1.7}
   display:inline-block;max-width:100%;box-sizing:border-box;
   font-size:16px;font-weight:800;color:var(--ink);line-height:1.4;letter-spacing:.2px;
   margin-top:7px;padding:1px 10px;border-radius:999px;
-  background:var(--title-bg);
-  border:1px solid color-mix(in srgb, var(--pri) 28%, transparent);
+  background:transparent;
+  border:1px solid transparent;
+  transition:background .16s ease, border-color .16s ease;
   white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
+.lesson:hover .tt{
+  background:var(--title-bg);
+  border-color:color-mix(in srgb, var(--pri) 28%, transparent);
 }
 .lesson .tt i{font-style:normal;color:inherit;font-weight:inherit;font-size:.86em;vertical-align:.02em}
 .lesson .tt.s{font-size:15.5px}
 .lesson .tt.xs{font-size:14px}
-.lesson .st{font-size:12px;letter-spacing:3px;color:var(--star-gold);height:16px;line-height:16px;margin-top:8px}
-.lesson .star-off{opacity:.28}
+.lesson .st{display:flex;justify-content:center;align-items:center;gap:4px;color:var(--star-gold);height:30px;margin-top:6px}
+.lesson .st span{display:inline-flex;width:28px;height:28px;transition:transform .16s ease}
+.lesson .st span svg{width:100%;height:100%;display:block;overflow:visible}
+.lesson .st span:nth-child(1){transform:rotate(-7deg)}
+.lesson .st span:nth-child(3){transform:rotate(7deg)}
+.lesson:hover .st span:nth-child(1){transform:rotate(-10deg) translateY(-2px)}
+.lesson:hover .st span:nth-child(2){transform:translateY(-2px)}
+.lesson:hover .st span:nth-child(3){transform:rotate(10deg) translateY(-2px)}
+.lesson .star-off{opacity:.3;filter:grayscale(.65)}
 .lesson.done{background:linear-gradient(180deg,var(--panel) 0%, color-mix(in srgb, var(--pri) 12%, var(--panel)) 100%)}
-.lesson.done::after{
-  content:"完成";position:absolute;right:-30px;top:14px;transform:rotate(38deg);
-  background:var(--ok);color:#fff;font-size:11px;font-weight:800;letter-spacing:1px;
-  padding:3px 34px;
+.done-badge{
+  position:absolute;right:8px;top:8px;z-index:2;
+  display:inline-flex;align-items:center;gap:3px;
+  padding:3px 8px 3px 4px;border-radius:999px;
+  font-size:12px;font-weight:900;line-height:1.2;letter-spacing:.6px;color:#fff;
+  background:radial-gradient(110% 100% at 28% 0%, rgba(255,255,255,.5), transparent 56%),
+    linear-gradient(180deg, color-mix(in srgb, var(--ok) 68%, #fff) 0%, var(--ok) 55%, color-mix(in srgb, var(--ok) 76%, #0E3826) 100%);
+  border:2px solid color-mix(in srgb, var(--ok) 42%, #0E3826);
+  box-shadow:0 3px 0 color-mix(in srgb, var(--ok) 60%, #0E3826), 0 5px 9px rgba(0,0,0,.16);
+  transform:rotate(7deg);
+  transition:transform .18s cubic-bezier(.2,1.5,.4,1);
 }
+.done-badge svg{width:14px;height:14px;display:block;flex:none}
+.lesson:hover .done-badge{transform:rotate(-4deg) scale(1.1)}
 .section-title{font-size:18px;font-weight:800;margin:26px 0 12px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .section-title small{font-weight:600;color:var(--ink2);font-size:13px}
 .empty{text-align:center;color:var(--ink2);padding:34px 10px;font-size:15px;line-height:1.7}
@@ -779,8 +835,10 @@ textarea{resize:vertical;line-height:1.7}
 .modal-box h2{margin:6px 0 2px;font-size:28px;letter-spacing:.4px}
 .modal-box .sub{color:var(--ink2);margin:0 0 10px;font-size:15px;line-height:1.5}
 .modal-mascot{display:flex;justify-content:center;position:relative;z-index:1}
-.big-stars{font-size:52px;letter-spacing:8px;margin:6px 0 10px;line-height:1;color:var(--star-gold)}
-.big-stars span{display:inline-block;animation:starIn .5s backwards}
+.big-stars{display:flex;justify-content:center;align-items:center;gap:12px;margin:6px 0 10px;color:var(--star-gold)}
+.big-stars span{display:inline-flex;width:62px;height:62px;animation:starIn .5s backwards}
+.big-stars span svg{width:100%;height:100%;display:block;overflow:visible}
+.big-stars .star-off{opacity:.3;filter:grayscale(.65)}
 @keyframes starIn{0%{transform:scale(0) rotate(-90deg);opacity:0}70%{transform:scale(1.25)}100%{transform:scale(1)}}
 .res-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:14px 0}
 .res-grid div{background:var(--panel2);border:1px solid var(--hair);border-radius:18px;padding:11px 6px}
@@ -979,6 +1037,7 @@ body:not([data-view="login"]) .login .login-art{display:none}
   .ty-crumb span,.ty-crumb i{display:none}
   .ty-crumb b{max-width:46vw;font-size:15px}
   .ty-head .iconbtn{width:40px;height:40px}
+  .ty-head .backbtn{width:62px;height:46px}
   .ty-tools{gap:4px;flex-wrap:nowrap}
   .tbtn{padding:6px 9px;font-size:12px}
   .ty-crumb b{flex:1 1 auto;min-width:0}
@@ -1292,7 +1351,15 @@ body:not([data-view="login"]) .login .login-art{display:none}
         <p class="tip" id="heroTip">今天练一小节，键盘就记住你啦。</p>
         <div class="mini" id="heroMini"></div>
       </div>
-      <button class="btn btn-lg" id="btnContinue">继续上次的课</button>
+      <button class="btn btn-lg btn-continue" id="btnContinue">
+        <span class="bc-ic" aria-hidden="true">
+          <svg viewBox="0 0 32 32">
+            <circle cx="16" cy="16" r="13.5" fill="#fff" stroke="currentColor" stroke-width="2.6"/>
+            <path d="M13 10.2 L23.2 16 L13 21.8 Z" class="bc-play" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/>
+          </svg>
+        </span>
+        <span>继续上次的课</span>
+      </button>
     </div>
     <div class="tabs" id="tabs" role="tablist" aria-label="课程分类"></div>
     <div class="quicknav">
@@ -1370,7 +1437,23 @@ body:not([data-view="login"]) .login .login-art{display:none}
 <!-- ===== 打字页 ===== -->
 <section class="typing hidden" id="typing">
   <div class="ty-head">
-    <button class="iconbtn" id="btnQuit" title="返回" aria-label="返回课程列表">←</button>
+    <button class="backbtn" id="btnQuit" title="返回" aria-label="返回课程列表">
+      <svg viewBox="0 0 76 56" aria-hidden="true">
+        <defs>
+          <linearGradient id="backArrowGrad" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" class="ba-s1"/><stop offset=".55" class="ba-s2"/><stop offset="1" class="ba-s3"/>
+          </linearGradient>
+        </defs>
+        <path d="M12 28 L30 9 L30 19 L62 19 Q66 19 66 23 L66 33 Q66 37 62 37 L30 37 L30 47 Z"
+          class="ba-shape" fill="url(#backArrowGrad)" stroke="var(--ink)" stroke-width="5" stroke-linejoin="round"/>
+        <path d="M36 15.5 L55 15.5" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round" opacity=".55"/>
+        <circle cx="44.5" cy="26.5" r="1.7" class="ba-face"/>
+        <circle cx="52" cy="26.5" r="1.7" class="ba-face"/>
+        <path d="M46.3 30.4 Q48.2 32.6 50.2 30.4" fill="none" class="ba-smile" stroke-width="1.5" stroke-linecap="round"/>
+        <circle cx="40.8" cy="30.2" r="2.1" fill="#FF8C8C" opacity=".55"/>
+        <circle cx="55.8" cy="30.2" r="2.1" fill="#FF8C8C" opacity=".55"/>
+      </svg>
+    </button>
     <div class="ty-crumb">
       <span id="crumbCat">指法基础</span><i>/</i>
       <span id="crumbIdx">第 1 课</span><i>/</i>
@@ -2366,17 +2449,30 @@ function renderHome(){
     const drill = l.lines[0] && l.lines[0][0] && !l.lines[0][0].h;
     el.innerHTML = `
       <span class="no">${i+1}</span>
+      ${stars ? `<span class="done-badge" aria-hidden="true"><svg viewBox="0 0 20 20"><circle cx="10" cy="10" r="8.2" fill="#fff"/><path d="M6 10.3 L8.8 12.9 L14 7.2" fill="none" stroke="var(--ok)" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/></svg>完成</span>` : ''}
       <div class="py">${drill ? '指法练习' : esc(firstPinyin(l))}</div>
       <div class="zi" style="${zi.length>2?'font-size:30px':''}">${esc(zi)}</div>
       <div class="tt${l.title.length>=8?' xs':l.title.length>=6?' s':''}"><i>《</i>${esc(l.title)}<i>》</i></div>
       <div class="st">${starHTML(stars)}</div>`;
-    el.onclick = ()=>openTyping(l);
+    el.onclick = ()=> stars ? showLastResult(l) : openTyping(l);
     grid.appendChild(el);
   });
 }
+function starSVG(){
+  return `<svg viewBox="0 0 32 32" aria-hidden="true">
+    <path d="M16 3.3 L20.1 11.1 L28.8 12.6 L22.7 19 L23.9 27.7 L16 23.8 L8.1 27.7 L9.3 19 L3.2 12.6 L11.9 11.1 Z"
+      fill="currentColor" stroke="#6B4310" stroke-width="2.6" stroke-linejoin="round"/>
+    <ellipse cx="11.9" cy="10.3" rx="2.2" ry="1.15" fill="#fff" opacity=".68" transform="rotate(-28 11.9 10.3)"/>
+    <circle cx="12.7" cy="17.2" r="1.05" fill="#5B3508"/>
+    <circle cx="19.3" cy="17.2" r="1.05" fill="#5B3508"/>
+    <path d="M13.8 19.6 Q16 21.9 18.2 19.6" fill="none" stroke="#5B3508" stroke-width="1.15" stroke-linecap="round"/>
+    <circle cx="10.2" cy="19.7" r="1.25" fill="#FF8C8C" opacity=".55"/>
+    <circle cx="21.8" cy="19.7" r="1.25" fill="#FF8C8C" opacity=".55"/>
+  </svg>`;
+}
 function starHTML(n){
   let s = '';
-  for(let i=0;i<3;i++) s += `<span class="${i<n?'':'star-off'}">★</span>`;
+  for(let i=0;i<3;i++) s += `<span class="${i<n?'':'star-off'}">${starSVG()}</span>`;
   return s;
 }
 function renderCustomArea(){
@@ -3201,6 +3297,33 @@ function undoChar(){
   markCurrent(); updateKeyboard(); tick();
 }
 
+let resultMode = 'finish';
+let resultLesson = null;
+
+function fillResultView(rec){
+  $('#resStars').innerHTML = [0,1,2].map(i=>`<span class="${i<rec.stars?'':'star-off'}" style="animation-delay:${i*0.12}s">${starSVG()}</span>`).join('');
+  $('#resWpm').textContent = rec.wpm;
+  $('#resAcc').textContent = rec.acc + '%';
+  $('#resTime').textContent = fmtTime(rec.sec);
+}
+
+/* 已完成的课再点一次：先看上次成绩，再确认要不要再练一次 */
+function showLastResult(lesson){
+  const recs = accData().records.filter(r=>r.lessonId === lesson.id);
+  const rec = recs[recs.length-1];
+  if(!rec){ openTyping(lesson); return; }
+  resultMode = 'review';
+  resultLesson = lesson;
+  fillResultView(rec);
+  $('#resTitle').textContent = rec.stars === 3 ? '太棒了，三颗星！' : rec.stars === 2 ? '两颗星，真不错' : '完成啦，继续加油';
+  $('#resSub').textContent = `这是上次《${lesson.title}》的成绩，要再练一次吗？`;
+  $('#btnAgain').textContent = '再练一次';
+  $('#btnNext').classList.add('hidden');
+  $('#btnBackList').textContent = '先不练了';
+  $('#resultModal').classList.remove('hidden');
+  setTimeout(()=>{ const b = $('#btnAgain'); if(b) b.focus(); }, 60);
+}
+
 function finish(){
   ty.done = true;
   clearInterval(ty.timer);
@@ -3219,10 +3342,12 @@ function finish(){
   saveDB();
   sndWin();
 
-  $('#resStars').innerHTML = [0,1,2].map(i=>`<span style="animation-delay:${i*0.12}s">${i<stars?'★':'☆'}</span>`).join('');
-  $('#resWpm').textContent = wpm;
-  $('#resAcc').textContent = acc + '%';
-  $('#resTime').textContent = fmtTime(sec);
+  resultMode = 'finish';
+  resultLesson = ty.lesson;
+  fillResultView({stars, wpm, acc, sec});
+  $('#btnAgain').textContent = '再来一次';
+  $('#btnNext').classList.remove('hidden');
+  $('#btnBackList').textContent = '回课程列表';
   const perfect = acc === 100;
   const cheer = ['第一次就完成啦！','一字不差，厉害！','你的手指越来越灵活了','键盘开始认识你了'][Math.floor(Math.random()*4)];
   $('#resTitle').textContent = stars === 3 ? '太棒了，三颗星！' : stars === 2 ? '两颗星，真不错' : '完成啦，继续加油';
@@ -3438,7 +3563,11 @@ function bind(){
     if(soundOn){ primeAudio(); loadSfx(); sndOK(); }
     toast(soundOn ? '音效打开' : '音效关掉');
   };
-  $('#btnAgain').onclick = ()=>{ closeResult(); openTyping(ty.lesson); };
+  $('#btnAgain').onclick = ()=>{
+    const lesson = resultMode === 'review' ? resultLesson : ty.lesson;
+    closeResult();
+    if(lesson) openTyping(lesson);
+  };
   $('#btnBackList').onclick = ()=>{ closeResult(); $('#typing').classList.add('hidden'); document.body.classList.remove('typing-open'); showView('home'); renderHome(); };
   $('#btnNext').onclick = ()=>{
     closeResult();

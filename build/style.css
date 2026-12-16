@@ -162,7 +162,7 @@ body{
 .btn.lg{font-size:18px; padding:13px 26px; border-radius:18px}
 .btn.danger{background:linear-gradient(180deg,#FF8A80,var(--bad)); color:#fff}
 .btn:disabled{opacity:.45; cursor:not-allowed; filter:grayscale(.3)}
-.btn:focus-visible,.iconbtn:focus-visible,.tbtn:focus-visible,.tab:focus-visible,.account:focus-visible,
+.btn:focus-visible,.iconbtn:focus-visible,.backbtn:focus-visible,.tbtn:focus-visible,.tab:focus-visible,.account:focus-visible,
 .skins button:focus-visible,.acc-card:focus-visible,.lesson:focus-visible,.ava-pick button:focus-visible{
   outline:3px solid var(--focus); outline-offset:3px;
 }
@@ -199,6 +199,20 @@ body{
 }
 .iconbtn:hover{background:var(--panel2)}
 .iconbtn:active{transform:translateY(2px); box-shadow:none}
+.backbtn{
+  width:76px;height:56px;flex:none;padding:0;border:0;background:transparent;cursor:pointer;
+  display:grid;place-items:center;overflow:visible;border-radius:16px;
+  filter:drop-shadow(0 4px 0 color-mix(in srgb, var(--pri) 45%, #4A3210)) drop-shadow(0 7px 7px rgba(0,0,0,.14));
+  transition:transform .16s cubic-bezier(.2,1.5,.4,1), filter .16s ease;
+}
+.backbtn svg{width:100%;height:100%;display:block;overflow:visible}
+.backbtn .ba-s1{stop-color:color-mix(in srgb, var(--pri) 58%, #fff)}
+.backbtn .ba-s2{stop-color:var(--pri)}
+.backbtn .ba-s3{stop-color:color-mix(in srgb, var(--pri) 78%, #4A3210)}
+.backbtn .ba-face{fill:var(--ink)}
+.backbtn .ba-smile{stroke:var(--ink)}
+.backbtn:hover{transform:translateX(-3px) rotate(-2deg) scale(1.04)}
+.backbtn:active{transform:translateY(3px) scale(.98);filter:drop-shadow(0 1px 0 color-mix(in srgb, var(--pri) 45%, #4A3210))}
 .account{
   display:flex;align-items:center;gap:8px;background:var(--panel);
   border:1px solid var(--hair); border-radius:16px; padding:6px 14px 6px 6px;
@@ -418,6 +432,27 @@ textarea{resize:vertical;line-height:1.7}
 .hero .mini .chip{background:color-mix(in srgb, var(--panel) 82%, transparent);backdrop-filter:blur(4px)}
 .hero .chip .ic{color:var(--pri2)}
 .hero .btn{position:relative;z-index:1}
+.btn.btn-continue{
+  display:inline-flex;align-items:center;gap:10px;
+  padding:10px 24px 13px 13px;border-radius:999px;font-size:18px;
+  border:2.5px solid color-mix(in srgb, var(--pri) 48%, #4A3210);
+  background:radial-gradient(120% 90% at 28% 0%, rgba(255,255,255,.62), transparent 56%),
+    linear-gradient(180deg, color-mix(in srgb, var(--pri) 62%, #fff) 0%, var(--pri) 55%, color-mix(in srgb, var(--pri) 80%, #4A3210) 100%);
+  box-shadow:0 6px 0 color-mix(in srgb, var(--pri) 55%, #4A3210), 0 12px 20px rgba(0,0,0,.16);
+  transform:rotate(-1.5deg);
+  transition:transform .18s cubic-bezier(.2,1.5,.4,1), box-shadow .18s ease, filter .15s ease;
+}
+.btn.btn-continue::after{
+  content:"✦";position:absolute;top:-12px;right:2px;font-size:18px;line-height:1;
+  color:var(--pri2);text-shadow:0 1px 0 rgba(255,255,255,.7);
+  animation:bcTwinkle 1.8s ease-in-out infinite;pointer-events:none;
+}
+@keyframes bcTwinkle{0%,100%{transform:rotate(-8deg) scale(.78);opacity:.65}50%{transform:rotate(16deg) scale(1.18);opacity:1}}
+.btn.btn-continue .bc-ic{width:32px;height:32px;flex:none;display:block}
+.btn.btn-continue .bc-ic svg{width:100%;height:100%;display:block}
+.btn.btn-continue .bc-play{fill:var(--pri2)}
+.btn.btn-continue:hover{transform:rotate(-1.5deg) translateY(-3px) scale(1.03);filter:brightness(1.03)}
+.btn.btn-continue:active{transform:rotate(-1.5deg) translateY(4px);box-shadow:0 2px 0 color-mix(in srgb, var(--pri) 55%, #4A3210), var(--sh1)}
 
 .mascot{display:block;animation:mascotBob 4.2s ease-in-out infinite}
 .mascot svg{width:100%;height:100%;display:block}
@@ -482,21 +517,42 @@ textarea{resize:vertical;line-height:1.7}
   display:inline-block;max-width:100%;box-sizing:border-box;
   font-size:16px;font-weight:800;color:var(--ink);line-height:1.4;letter-spacing:.2px;
   margin-top:7px;padding:1px 10px;border-radius:999px;
-  background:var(--title-bg);
-  border:1px solid color-mix(in srgb, var(--pri) 28%, transparent);
+  background:transparent;
+  border:1px solid transparent;
+  transition:background .16s ease, border-color .16s ease;
   white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
+.lesson:hover .tt{
+  background:var(--title-bg);
+  border-color:color-mix(in srgb, var(--pri) 28%, transparent);
 }
 .lesson .tt i{font-style:normal;color:inherit;font-weight:inherit;font-size:.86em;vertical-align:.02em}
 .lesson .tt.s{font-size:15.5px}
 .lesson .tt.xs{font-size:14px}
-.lesson .st{font-size:12px;letter-spacing:3px;color:var(--star-gold);height:16px;line-height:16px;margin-top:8px}
-.lesson .star-off{opacity:.28}
+.lesson .st{display:flex;justify-content:center;align-items:center;gap:4px;color:var(--star-gold);height:30px;margin-top:6px}
+.lesson .st span{display:inline-flex;width:28px;height:28px;transition:transform .16s ease}
+.lesson .st span svg{width:100%;height:100%;display:block;overflow:visible}
+.lesson .st span:nth-child(1){transform:rotate(-7deg)}
+.lesson .st span:nth-child(3){transform:rotate(7deg)}
+.lesson:hover .st span:nth-child(1){transform:rotate(-10deg) translateY(-2px)}
+.lesson:hover .st span:nth-child(2){transform:translateY(-2px)}
+.lesson:hover .st span:nth-child(3){transform:rotate(10deg) translateY(-2px)}
+.lesson .star-off{opacity:.3;filter:grayscale(.65)}
 .lesson.done{background:linear-gradient(180deg,var(--panel) 0%, color-mix(in srgb, var(--pri) 12%, var(--panel)) 100%)}
-.lesson.done::after{
-  content:"完成";position:absolute;right:-30px;top:14px;transform:rotate(38deg);
-  background:var(--ok);color:#fff;font-size:11px;font-weight:800;letter-spacing:1px;
-  padding:3px 34px;
+.done-badge{
+  position:absolute;right:8px;top:8px;z-index:2;
+  display:inline-flex;align-items:center;gap:3px;
+  padding:3px 8px 3px 4px;border-radius:999px;
+  font-size:12px;font-weight:900;line-height:1.2;letter-spacing:.6px;color:#fff;
+  background:radial-gradient(110% 100% at 28% 0%, rgba(255,255,255,.5), transparent 56%),
+    linear-gradient(180deg, color-mix(in srgb, var(--ok) 68%, #fff) 0%, var(--ok) 55%, color-mix(in srgb, var(--ok) 76%, #0E3826) 100%);
+  border:2px solid color-mix(in srgb, var(--ok) 42%, #0E3826);
+  box-shadow:0 3px 0 color-mix(in srgb, var(--ok) 60%, #0E3826), 0 5px 9px rgba(0,0,0,.16);
+  transform:rotate(7deg);
+  transition:transform .18s cubic-bezier(.2,1.5,.4,1);
 }
+.done-badge svg{width:14px;height:14px;display:block;flex:none}
+.lesson:hover .done-badge{transform:rotate(-4deg) scale(1.1)}
 .section-title{font-size:18px;font-weight:800;margin:26px 0 12px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .section-title small{font-weight:600;color:var(--ink2);font-size:13px}
 .empty{text-align:center;color:var(--ink2);padding:34px 10px;font-size:15px;line-height:1.7}
@@ -771,8 +827,10 @@ textarea{resize:vertical;line-height:1.7}
 .modal-box h2{margin:6px 0 2px;font-size:28px;letter-spacing:.4px}
 .modal-box .sub{color:var(--ink2);margin:0 0 10px;font-size:15px;line-height:1.5}
 .modal-mascot{display:flex;justify-content:center;position:relative;z-index:1}
-.big-stars{font-size:52px;letter-spacing:8px;margin:6px 0 10px;line-height:1;color:var(--star-gold)}
-.big-stars span{display:inline-block;animation:starIn .5s backwards}
+.big-stars{display:flex;justify-content:center;align-items:center;gap:12px;margin:6px 0 10px;color:var(--star-gold)}
+.big-stars span{display:inline-flex;width:62px;height:62px;animation:starIn .5s backwards}
+.big-stars span svg{width:100%;height:100%;display:block;overflow:visible}
+.big-stars .star-off{opacity:.3;filter:grayscale(.65)}
 @keyframes starIn{0%{transform:scale(0) rotate(-90deg);opacity:0}70%{transform:scale(1.25)}100%{transform:scale(1)}}
 .res-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:14px 0}
 .res-grid div{background:var(--panel2);border:1px solid var(--hair);border-radius:18px;padding:11px 6px}
@@ -971,6 +1029,7 @@ body:not([data-view="login"]) .login .login-art{display:none}
   .ty-crumb span,.ty-crumb i{display:none}
   .ty-crumb b{max-width:46vw;font-size:15px}
   .ty-head .iconbtn{width:40px;height:40px}
+  .ty-head .backbtn{width:62px;height:46px}
   .ty-tools{gap:4px;flex-wrap:nowrap}
   .tbtn{padding:6px 9px;font-size:12px}
   .ty-crumb b{flex:1 1 auto;min-width:0}

@@ -829,17 +829,30 @@ function renderHome(){
     const drill = l.lines[0] && l.lines[0][0] && !l.lines[0][0].h;
     el.innerHTML = `
       <span class="no">${i+1}</span>
+      ${stars ? `<span class="done-badge" aria-hidden="true"><svg viewBox="0 0 20 20"><circle cx="10" cy="10" r="8.2" fill="#fff"/><path d="M6 10.3 L8.8 12.9 L14 7.2" fill="none" stroke="var(--ok)" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/></svg>完成</span>` : ''}
       <div class="py">${drill ? '指法练习' : esc(firstPinyin(l))}</div>
       <div class="zi" style="${zi.length>2?'font-size:30px':''}">${esc(zi)}</div>
       <div class="tt${l.title.length>=8?' xs':l.title.length>=6?' s':''}"><i>《</i>${esc(l.title)}<i>》</i></div>
       <div class="st">${starHTML(stars)}</div>`;
-    el.onclick = ()=>openTyping(l);
+    el.onclick = ()=> stars ? showLastResult(l) : openTyping(l);
     grid.appendChild(el);
   });
 }
+function starSVG(){
+  return `<svg viewBox="0 0 32 32" aria-hidden="true">
+    <path d="M16 3.3 L20.1 11.1 L28.8 12.6 L22.7 19 L23.9 27.7 L16 23.8 L8.1 27.7 L9.3 19 L3.2 12.6 L11.9 11.1 Z"
+      fill="currentColor" stroke="#6B4310" stroke-width="2.6" stroke-linejoin="round"/>
+    <ellipse cx="11.9" cy="10.3" rx="2.2" ry="1.15" fill="#fff" opacity=".68" transform="rotate(-28 11.9 10.3)"/>
+    <circle cx="12.7" cy="17.2" r="1.05" fill="#5B3508"/>
+    <circle cx="19.3" cy="17.2" r="1.05" fill="#5B3508"/>
+    <path d="M13.8 19.6 Q16 21.9 18.2 19.6" fill="none" stroke="#5B3508" stroke-width="1.15" stroke-linecap="round"/>
+    <circle cx="10.2" cy="19.7" r="1.25" fill="#FF8C8C" opacity=".55"/>
+    <circle cx="21.8" cy="19.7" r="1.25" fill="#FF8C8C" opacity=".55"/>
+  </svg>`;
+}
 function starHTML(n){
   let s = '';
-  for(let i=0;i<3;i++) s += `<span class="${i<n?'':'star-off'}">★</span>`;
+  for(let i=0;i<3;i++) s += `<span class="${i<n?'':'star-off'}">${starSVG()}</span>`;
   return s;
 }
 function renderCustomArea(){
@@ -1664,6 +1677,33 @@ function undoChar(){
   markCurrent(); updateKeyboard(); tick();
 }
 
+let resultMode = 'finish';
+let resultLesson = null;
+
+function fillResultView(rec){
+  $('#resStars').innerHTML = [0,1,2].map(i=>`<span class="${i<rec.stars?'':'star-off'}" style="animation-delay:${i*0.12}s">${starSVG()}</span>`).join('');
+  $('#resWpm').textContent = rec.wpm;
+  $('#resAcc').textContent = rec.acc + '%';
+  $('#resTime').textContent = fmtTime(rec.sec);
+}
+
+/* 已完成的课再点一次：先看上次成绩，再确认要不要再练一次 */
+function showLastResult(lesson){
+  const recs = accData().records.filter(r=>r.lessonId === lesson.id);
+  const rec = recs[recs.length-1];
+  if(!rec){ openTyping(lesson); return; }
+  resultMode = 'review';
+  resultLesson = lesson;
+  fillResultView(rec);
+  $('#resTitle').textContent = rec.stars === 3 ? '太棒了，三颗星！' : rec.stars === 2 ? '两颗星，真不错' : '完成啦，继续加油';
+  $('#resSub').textContent = `这是上次《${lesson.title}》的成绩，要再练一次吗？`;
+  $('#btnAgain').textContent = '再练一次';
+  $('#btnNext').classList.add('hidden');
+  $('#btnBackList').textContent = '先不练了';
+  $('#resultModal').classList.remove('hidden');
+  setTimeout(()=>{ const b = $('#btnAgain'); if(b) b.focus(); }, 60);
+}
+
 function finish(){
   ty.done = true;
   clearInterval(ty.timer);
@@ -1682,10 +1722,12 @@ function finish(){
   saveDB();
   sndWin();
 
-  $('#resStars').innerHTML = [0,1,2].map(i=>`<span style="animation-delay:${i*0.12}s">${i<stars?'★':'☆'}</span>`).join('');
-  $('#resWpm').textContent = wpm;
-  $('#resAcc').textContent = acc + '%';
-  $('#resTime').textContent = fmtTime(sec);
+  resultMode = 'finish';
+  resultLesson = ty.lesson;
+  fillResultView({stars, wpm, acc, sec});
+  $('#btnAgain').textContent = '再来一次';
+  $('#btnNext').classList.remove('hidden');
+  $('#btnBackList').textContent = '回课程列表';
   const perfect = acc === 100;
   const cheer = ['第一次就完成啦！','一字不差，厉害！','你的手指越来越灵活了','键盘开始认识你了'][Math.floor(Math.random()*4)];
   $('#resTitle').textContent = stars === 3 ? '太棒了，三颗星！' : stars === 2 ? '两颗星，真不错' : '完成啦，继续加油';
@@ -1901,7 +1943,11 @@ function bind(){
     if(soundOn){ primeAudio(); loadSfx(); sndOK(); }
     toast(soundOn ? '音效打开' : '音效关掉');
   };
-  $('#btnAgain').onclick = ()=>{ closeResult(); openTyping(ty.lesson); };
+  $('#btnAgain').onclick = ()=>{
+    const lesson = resultMode === 'review' ? resultLesson : ty.lesson;
+    closeResult();
+    if(lesson) openTyping(lesson);
+  };
   $('#btnBackList').onclick = ()=>{ closeResult(); $('#typing').classList.add('hidden'); document.body.classList.remove('typing-open'); showView('home'); renderHome(); };
   $('#btnNext').onclick = ()=>{
     closeResult();
