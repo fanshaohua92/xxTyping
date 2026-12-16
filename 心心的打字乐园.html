@@ -547,20 +547,19 @@ textarea{resize:vertical;line-height:1.7}
 .lesson:hover .st span:nth-child(3){transform:rotate(10deg) translateY(-2px)}
 .lesson .star-off{opacity:.3;filter:grayscale(.65)}
 .lesson.done{background:linear-gradient(180deg,var(--panel) 0%, color-mix(in srgb, var(--pri) 12%, var(--panel)) 100%)}
-.done-badge{
-  position:absolute;right:8px;top:8px;z-index:2;
-  display:inline-flex;align-items:center;gap:3px;
-  padding:3px 8px 3px 4px;border-radius:999px;
-  font-size:12px;font-weight:900;line-height:1.2;letter-spacing:.6px;color:#fff;
-  background:radial-gradient(110% 100% at 28% 0%, rgba(255,255,255,.5), transparent 56%),
-    linear-gradient(180deg, color-mix(in srgb, var(--ok) 68%, #fff) 0%, var(--ok) 55%, color-mix(in srgb, var(--ok) 76%, #0E3826) 100%);
-  border:2px solid color-mix(in srgb, var(--ok) 42%, #0E3826);
-  box-shadow:0 3px 0 color-mix(in srgb, var(--ok) 60%, #0E3826), 0 5px 9px rgba(0,0,0,.16);
-  transform:rotate(7deg);
+.lock-badge{
+  position:absolute;right:8px;top:8px;z-index:2;width:32px;height:32px;
+  transform:rotate(7deg);pointer-events:none;
+  filter:drop-shadow(0 3px 0 color-mix(in srgb, var(--pri) 55%, var(--line))) drop-shadow(0 4px 5px rgba(0,0,0,.14));
   transition:transform .18s cubic-bezier(.2,1.5,.4,1);
 }
-.done-badge svg{width:14px;height:14px;display:block;flex:none}
-.lesson:hover .done-badge{transform:rotate(-4deg) scale(1.1)}
+.lock-badge svg{width:100%;height:100%;display:block;overflow:visible}
+.lock-badge .lk-shackle-o{stroke:var(--line);stroke-width:5.4}
+.lock-badge .lk-shackle-i{stroke:var(--pri);stroke-width:2.6}
+.lock-badge .lk-body{fill:var(--pri);stroke:var(--line);stroke-width:2.8}
+.lock-badge .lk-hole{fill:var(--line)}
+.lock-badge .lk-stem{stroke:var(--line);stroke-width:2.4}
+.lesson:hover .lock-badge{transform:rotate(-6deg) scale(1.1)}
 .section-title{font-size:18px;font-weight:800;margin:26px 0 12px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .section-title small{font-weight:600;color:var(--ink2);font-size:13px}
 .empty{text-align:center;color:var(--ink2);padding:34px 10px;font-size:15px;line-height:1.7}
@@ -2449,7 +2448,14 @@ function renderHome(){
     const drill = l.lines[0] && l.lines[0][0] && !l.lines[0][0].h;
     el.innerHTML = `
       <span class="no">${i+1}</span>
-      ${stars ? `<span class="done-badge" aria-hidden="true"><svg viewBox="0 0 20 20"><circle cx="10" cy="10" r="8.2" fill="#fff"/><path d="M6 10.3 L8.8 12.9 L14 7.2" fill="none" stroke="var(--ok)" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/></svg>完成</span>` : ''}
+      ${stars ? '' : `<span class="lock-badge" aria-hidden="true"><svg viewBox="0 0 36 36">
+        <path class="lk-shackle-o" d="M11 16 V12 a7 7 0 0 1 14 0 V16" fill="none" stroke-linecap="round"/>
+        <path class="lk-shackle-i" d="M11 16 V12 a7 7 0 0 1 14 0 V16" fill="none" stroke-linecap="round"/>
+        <rect class="lk-body" x="6" y="14" width="24" height="20" rx="7" stroke-linejoin="round"/>
+        <ellipse cx="12.4" cy="18.3" rx="3.4" ry="1.6" fill="#fff" opacity=".6" transform="rotate(-20 12.4 18.3)"/>
+        <circle class="lk-hole" cx="18" cy="22.2" r="2.7"/>
+        <path class="lk-stem" d="M18 24.6 V28.2" fill="none" stroke-linecap="round"/>
+      </svg></span>`}
       <div class="py">${drill ? '指法练习' : esc(firstPinyin(l))}</div>
       <div class="zi" style="${zi.length>2?'font-size:30px':''}">${esc(zi)}</div>
       <div class="tt${l.title.length>=8?' xs':l.title.length>=6?' s':''}"><i>《</i>${esc(l.title)}<i>》</i></div>

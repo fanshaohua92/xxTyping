@@ -829,7 +829,14 @@ function renderHome(){
     const drill = l.lines[0] && l.lines[0][0] && !l.lines[0][0].h;
     el.innerHTML = `
       <span class="no">${i+1}</span>
-      ${stars ? `<span class="done-badge" aria-hidden="true"><svg viewBox="0 0 20 20"><circle cx="10" cy="10" r="8.2" fill="#fff"/><path d="M6 10.3 L8.8 12.9 L14 7.2" fill="none" stroke="var(--ok)" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/></svg>完成</span>` : ''}
+      ${stars ? '' : `<span class="lock-badge" aria-hidden="true"><svg viewBox="0 0 36 36">
+        <path class="lk-shackle-o" d="M11 16 V12 a7 7 0 0 1 14 0 V16" fill="none" stroke-linecap="round"/>
+        <path class="lk-shackle-i" d="M11 16 V12 a7 7 0 0 1 14 0 V16" fill="none" stroke-linecap="round"/>
+        <rect class="lk-body" x="6" y="14" width="24" height="20" rx="7" stroke-linejoin="round"/>
+        <ellipse cx="12.4" cy="18.3" rx="3.4" ry="1.6" fill="#fff" opacity=".6" transform="rotate(-20 12.4 18.3)"/>
+        <circle class="lk-hole" cx="18" cy="22.2" r="2.7"/>
+        <path class="lk-stem" d="M18 24.6 V28.2" fill="none" stroke-linecap="round"/>
+      </svg></span>`}
       <div class="py">${drill ? '指法练习' : esc(firstPinyin(l))}</div>
       <div class="zi" style="${zi.length>2?'font-size:30px':''}">${esc(zi)}</div>
       <div class="tt${l.title.length>=8?' xs':l.title.length>=6?' s':''}"><i>《</i>${esc(l.title)}<i>》</i></div>
