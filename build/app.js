@@ -15,8 +15,8 @@ const SKIN_LEGACY = { honey:'magic', sakura:'frost', forest:'jungle', night:'sta
 const AVATARS = ['🐭','🐻','🐰','🐯','🦊','🐼','🐨','🦁','🐸','🐧','🦄','🐳'];
 
 const CATS = [
-  { id:'finger', name:'指法基础' },
-  { id:'pinyin', name:'拼音专项' },
+  { id:'poemb',  name:'古诗词·基础' },
+  { id:'poema',  name:'古诗词·进阶' },
   { id:'up',     name:'一年级上册' },
   { id:'down',   name:'一年级下册' },
   { id:'custom', name:'我的课程' }
@@ -493,7 +493,7 @@ function stopSpeak(){
 function makeUtt(text, rate){
   const u = new SpeechSynthesisUtterance(text);
   u.lang = 'zh-CN';
-  u.rate = rate || 0.85;
+  u.rate = rate || 0.6;
   u.pitch = 1.05;
   return u;
 }
@@ -599,20 +599,66 @@ const LETTER_SOUND = {
   k:'科', l:'勒', m:'摸', n:'讷', o:'喔', p:'坡', q:'欺', r:'日', s:'思', t:'特',
   u:'乌', v:'迂', w:'乌', x:'希', y:'衣', z:'资'
 };
-/* 拼读：先慢后快读两遍这个字，拼音在提示条里闪出来 */
+/* 声母、韵母的呼读音（一年级拼读时就是这么读的） */
+const INITIAL_SOUND = {
+  b:'玻', p:'坡', m:'摸', f:'佛', d:'得', t:'特', n:'讷', l:'勒', g:'哥', k:'科', h:'喝',
+  j:'基', q:'欺', x:'希', zh:'知', ch:'吃', sh:'诗', r:'日', z:'资', c:'雌', s:'思', y:'衣', w:'乌'
+};
+const FINAL_SOUND = {
+  a:'啊', o:'哦', e:'鹅', i:'衣', u:'乌', v:'迂',
+  ai:'哀', ei:'诶', ui:'威', ao:'熬', ou:'欧', iu:'优', ie:'耶', ve:'约', er:'儿',
+  an:'安', en:'恩', in:'因', un:'温', vn:'晕',
+  ang:'昂', eng:'鞥', ing:'英', ong:'嗡',
+  ia:'鸭', iao:'腰', ian:'烟', iang:'央', iong:'拥',
+  ua:'蛙', uo:'窝', uai:'歪', uan:'弯', uang:'汪', van:'冤'
+};
+/* 整体认读音节不拆开拼 */
+const WHOLE_SYLLABLE = new Set(['zhi','chi','shi','ri','zi','ci','si','yi','wu','yu','ye','yue','yuan','yin','yun','ying']);
+/* 把一个音节拆成 声母 + 韵母（传进来的必须是不带声调的拼音，ü 记作 v） */
+function splitSyllable(py){
+  py = String(py || '').toLowerCase();
+  if(!py) return null;
+  if(WHOLE_SYLLABLE.has(py)) return { whole: py };
+  const m = py.match(/^(zh|ch|sh|[bpmfdtnlgkhjqxrzcsyw])(.+)$/);
+  if(m){
+    let ini = m[1], fin = m[2];
+    // j q x 后面写成 u 的，其实是 ü（ju qu xu = jü qü xü）
+    if(/^[jqx]$/.test(ini) && fin[0] === 'u') fin = 'v' + fin.slice(1);
+    return { initial: ini, final: fin };
+  }
+  if(FINAL_SOUND[py]) return { initial: '', final: py };   // 零声母：爱 ai、鹅 e、儿 er…
+  return { whole: py };
+}
+/* 拼读：声母 → 韵母 → 拼在一起（慢、正常各一遍），拼音在提示条里闪出来 */
 function spellCurrent(){
   const info = currentTokenInfo();
   if(!info){ toast('这里还没有可以拼读的字'); return; }
-  if(info.pinyin) toast('拼音 ' + info.pinyin);
-  if(info.hanzi){
-    speakSeq([
-      { text: info.hanzi, rate: 0.45, gap: 320 },
-      { text: info.hanzi, rate: 0.85, gap: 0 }
-    ]);
-  } else {
+  if(!info.hanzi){
+    // 指法练习：一组字母逐个读
     const letter = info.pinyin.toLowerCase();
     const sound = /^[a-z]$/.test(letter) ? LETTER_SOUND[letter] : '';
+    if(info.pinyin) toast('拼音 ' + info.pinyin);
     speakSeq([{ text: sound || info.pinyin, rate: 0.55, gap: 0 }]);
+    return;
+  }
+  const py = toneStrip(info.pinyin);
+  const sp = splitSyllable(py);
+  if(sp && !sp.whole && FINAL_SOUND[sp.final] && (!sp.initial || INITIAL_SOUND[sp.initial])){
+    const items = [];
+    if(sp.initial) items.push({ text: INITIAL_SOUND[sp.initial], rate: 0.5, gap: 300 });
+    items.push({ text: FINAL_SOUND[sp.final], rate: 0.5, gap: 340 });
+    items.push({ text: info.hanzi, rate: 0.55, gap: 360 });   // 两音相连：k-ou → kou
+    items.push({ text: info.hanzi, rate: 0.85, gap: 0 });
+    speakSeq(items);
+    const finShow = sp.final.replace(/v/g, 'ü');
+    toast('拼读 ' + (sp.initial ? sp.initial + ' - ' + finShow + ' → ' : '') + info.pinyin);
+  } else {
+    // 整体认读音节：不拆，慢读一遍再正常读一遍
+    if(info.pinyin) toast('拼音 ' + info.pinyin);
+    speakSeq([
+      { text: info.hanzi, rate: 0.5, gap: 320 },
+      { text: info.hanzi, rate: 0.85, gap: 0 }
+    ]);
   }
 }
 
@@ -692,7 +738,7 @@ function renderLogin(){
 }
 
 /* ================= 首页 ================= */
-let curCat = 'finger';
+let curCat = 'poemb';
 function lessonsOf(cat){
   if(cat === 'custom'){
     return accData().custom.map(c => ({
@@ -708,10 +754,12 @@ function lessonStars(id){
   const recs = accData().records.filter(r => r.lessonId === id);
   return recs.reduce((m,r)=>Math.max(m, r.stars||0), 0);
 }
-/* 正文（语文课文第一行是《标题》，取卡片大字/拼音时跳过它） */
+/* 正文（课文第一行是《标题》、古诗第二行是“唐：作者”，取卡片大字/拼音时跳过它们） */
 function lessonBody(lesson){
   const ls = lesson.lines || [];
-  return (ls.length > 1 && ls[0][0] && ls[0][0].ns) ? ls.slice(1) : ls;
+  let i = 0;
+  while(i < ls.length - 1 && ls[i][0] && ls[i][0].ns) i++;
+  return ls.slice(i);
 }
 function firstPinyin(lesson){
   for(const line of lessonBody(lesson)){
@@ -747,7 +795,7 @@ function renderHome(){
     <span class="chip"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-bolt"/></svg>最快 ${bestWpm} 字/分</span>`;
   $('#heroTip').textContent = d.records.length
     ? '练完一小节就休息一下眼睛哦。'
-    : '第一次来，先试试“指法基础”第一课吧。';
+    : '第一次来，先试试“古诗词”里的《咏鹅》吧。';
 
   // tabs
   const tabs = $('#tabs'); tabs.innerHTML = '';
@@ -1111,10 +1159,11 @@ const PUNCT_KEY = {
   '？': { id:'/',  shift:true  },
   '！': { id:'1',  shift:true  },
   '《': { id:',',  shift:true  },
-  '》': { id:'.',  shift:true  }
+  '》': { id:'.',  shift:true  },
+  '…': { id:'6',  shift:true  }
 };
 /* 敲出来的字符 → 中文标点（英文键位照中文输入法的习惯对应） */
-const ASCII_TO_CN = { ',':'，', '.':'。', ';':'；', ':':'：', '?':'？', '!':'！', '<':'《', '>':'》', '\\':'、' };
+const ASCII_TO_CN = { ',':'，', '.':'。', ';':'；', ':':'：', '?':'？', '!':'！', '<':'《', '>':'》', '\\':'、', '^':'…' };
 /* 上档字符 → 那颗键本身的名字（用来把按错的键标红） */
 const KEY_BASE = {
   '!':'1','@':'2','#':'3','$':'4','%':'5','^':'6','&':'7','*':'8','(':'9',')':'0',
@@ -1837,7 +1886,7 @@ function bind(){
       ? line.map(t=>t.h || '').join('')
       : line.map(t=>t.d).join(' ');
     if(!txt) return;
-    speak(txt, hasHz ? 0.8 : 0.7);
+    speak(txt, hasHz ? 0.6 : 0.5);
   };
   $('#btnKbToggle').onclick = ()=>{
     ty.kbOn = !ty.kbOn;
